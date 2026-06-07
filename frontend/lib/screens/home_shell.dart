@@ -53,6 +53,12 @@ class _HomeShellState extends State<HomeShell> {
         );
   }
 
+  TextStyle? _sectorTitleStyle(BuildContext context) {
+    return _appBarTitleStyle(context)?.copyWith(
+          letterSpacing: kSectorTitleLetterSpacing,
+        );
+  }
+
   PreferredSizeWidget? _appBarForIndex(int index) {
     return switch (index) {
       0 => learnyAppBar(
@@ -63,8 +69,8 @@ class _HomeShellState extends State<HomeShell> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Sector $_lessonTabSector',
-                  style: _appBarTitleStyle(context),
+                  'SECTOR $_lessonTabSector',
+                  style: _sectorTitleStyle(context),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -77,8 +83,6 @@ class _HomeShellState extends State<HomeShell> {
                     ProgressRing(
                       progress:
                           (_lessonTabCompletionPercent / 100).clamp(0.0, 1.0),
-                      trackColor: kAppBarProgressRingTrack,
-                      progressColor: kAppBarProgressRingProgress,
                     ),
                   ],
                 ),

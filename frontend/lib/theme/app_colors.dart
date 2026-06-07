@@ -29,9 +29,8 @@ const Color kHeaderTextColor = Color(0xFF1D1B20);
 /// App bar title size — change this to tweak header font size.
 const double kAppBarTitleFontSize = 18;
 
+/// Letter spacing for the lessons tab sector title (e.g. "SECTOR 1").
+const double kSectorTitleLetterSpacing = 1.2;
+
 /// Horizontal padding inside the lessons tab app bar title row.
 const double kLessonAppBarHorizontalPadding = 35;
-
-/// App bar completion ring — brighter than lesson bubble rings.
-const Color kAppBarProgressRingTrack = Color(0xFFF5F5F5);
-const Color kAppBarProgressRingProgress = Color(0xFF00E676);

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 const double kProgressRingRadius = 14;
 const double kProgressRingWidth = 3.5;
-const Color kProgressRingGrey = Color(0xFFBDBDBD);
-const Color kProgressRingGreen = Color(0xFF43A047);
+const Color kProgressRingGrey = Color.fromRGBO(225, 225, 245, 1);
+const Color kProgressRingGreen = Color.fromRGBO(0, 230, 118, 1);
 
 class ProgressRing extends StatelessWidget {
   const ProgressRing({

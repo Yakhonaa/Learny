@@ -9,7 +9,7 @@ import 'package:learny/widgets/progress_ring.dart';
 
 const double kTimelineLeftMargin = 40;
 const double kBubbleSize = 50;
-const double kLineWidth = 3;
+const double kLineWidth = 6;
 const double kHeaderLeftGap = 12;
 const double kHeaderPadding = 20;
 const double kTimelineCornerRadius = 80;
