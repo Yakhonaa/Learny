@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:learny/models/lesson.dart';
 import 'package:learny/screens/lesson_detail_screen.dart';
 import 'package:learny/services/test_score_store.dart';
+import 'package:learny/theme/app_colors.dart';
+import 'package:learny/widgets/progress_ring.dart';
 
 const double kTimelineLeftMargin = 40;
 const double kBubbleSize = 50;
@@ -11,13 +13,11 @@ const double kLineWidth = 3;
 const double kHeaderLeftGap = 12;
 const double kHeaderPadding = 20;
 const double kTimelineCornerRadius = 80;
+/// Horizontal run-out past the viewport edge so the next-sector bend stays
+/// off-screen while viewing the current sector.
+const double kSectorHorizontalExtension = kTimelineCornerRadius;
 const double kTimelineTopLineSpacingFactor = 0.45;
 const double kHeaderBorderRadius = 12;
-const double kProgressRingRadius = 14;
-const double kProgressRingWidth = 3.5;
-const Color kTimelineBlue = Color(0xFF1565C0);
-const Color kProgressRingGrey = Color(0xFFBDBDBD);
-const Color kProgressRingGreen = Color(0xFF43A047);
 const Color kHeaderBackground = Color(0xFFE3F2FD);
 
 double lessonSpacing(int lessonCount, double height) {
@@ -92,7 +92,7 @@ class SectorTimeline extends StatelessWidget {
               top: bubbleCenterY(i, lessons.length, height) - kBubbleSize / 2,
               left: kTimelineLeftMargin,
               right: 16,
-              child: _LessonRow(
+              child: LessonTimelineRow(
                 lesson: lessons[i],
                 onTap: () => _openLesson(context, lessons[i]),
               ),
@@ -103,8 +103,9 @@ class SectorTimeline extends StatelessWidget {
   }
 }
 
-class _LessonRow extends StatelessWidget {
-  const _LessonRow({
+class LessonTimelineRow extends StatelessWidget {
+  const LessonTimelineRow({
+    super.key,
     required this.lesson,
     required this.onTap,
   });
@@ -114,38 +115,38 @@ class _LessonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(
-            width: kBubbleSize,
-            height: kBubbleSize,
-          ),
-          const SizedBox(width: kHeaderLeftGap),
-          Expanded(
-            child: SizedBox(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(
+              width: kBubbleSize,
               height: kBubbleSize,
-              child: OverflowBox(
-                maxHeight: double.infinity,
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.all(kHeaderPadding),
-                  decoration: BoxDecoration(
-                    color: kHeaderBackground,
-                    borderRadius: BorderRadius.circular(kHeaderBorderRadius),
-                  ),
-                  child: Text(
-                    lesson.header,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+            ),
+            const SizedBox(width: kHeaderLeftGap),
+            Expanded(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: kBubbleSize),
+                padding: const EdgeInsets.all(kHeaderPadding),
+                decoration: BoxDecoration(
+                  color: kHeaderBackground,
+                  borderRadius: BorderRadius.circular(kHeaderBorderRadius),
+                ),
+                child: Text(
+                  lesson.header,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: kHeaderTextColor,
+                      ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -213,7 +214,7 @@ class SectorTimelinePainter extends CustomPainter {
       canvas.drawCircle(center, kBubbleSize / 2, strokePaint);
 
       if (lessons[i].hasTest) {
-        _drawTestProgressRing(
+        ProgressRingPainter.paintRing(
           canvas,
           center,
           testProgress[lessonScoreKey(sector, lessons[i].lesson)],
@@ -261,42 +262,6 @@ class SectorTimelinePainter extends CustomPainter {
       Offset(lineX, topY + cornerRadius),
       Offset(lineX, bottomY),
       paint,
-    );
-  }
-
-  void _drawTestProgressRing(
-    Canvas canvas,
-    Offset center,
-    double? progress,
-  ) {
-    final rect = Rect.fromCircle(
-      center: center,
-      radius: kProgressRingRadius,
-    );
-
-    final backgroundPaint = Paint()
-      ..color = kProgressRingGrey
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = kProgressRingWidth;
-
-    canvas.drawCircle(center, kProgressRingRadius, backgroundPaint);
-
-    if (progress == null || progress <= 0) {
-      return;
-    }
-
-    final progressPaint = Paint()
-      ..color = kProgressRingGreen
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = kProgressRingWidth
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawArc(
-      rect,
-      -math.pi / 2,
-      math.pi * 2 * progress.clamp(0.0, 1.0),
-      false,
-      progressPaint,
     );
   }
 

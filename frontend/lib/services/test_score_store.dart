@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:learny/models/lesson.dart';
+
 class TestScoreStore {
   static String _key(int sector, int lesson) => 'test_score_$sector-$lesson';
 
@@ -56,3 +58,36 @@ class TestScoreStore {
 }
 
 String lessonScoreKey(int sector, int lesson) => '$sector-$lesson';
+
+/// Earned points vs max possible across all tests in [lessons] for [sector].
+double computeSectorCompletionPercent(
+  int sector,
+  List<LessonEntry> lessons,
+  Map<String, double> progress,
+) {
+  var earned = 0.0;
+  var maxScore = 0;
+
+  for (final lesson in lessons) {
+    if (!lesson.hasTest) {
+      continue;
+    }
+
+    final questionCount = lesson.testQuestions.length;
+    if (questionCount == 0) {
+      continue;
+    }
+
+    maxScore += questionCount;
+    final ratio = progress[lessonScoreKey(sector, lesson.lesson)];
+    if (ratio != null) {
+      earned += ratio * questionCount;
+    }
+  }
+
+  if (maxScore == 0) {
+    return 0;
+  }
+
+  return earned / maxScore * 100;
+}

@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:learny/navigation/app_navigation.dart';
+import 'package:learny/screens/knowledge_base_screen.dart';
+import 'package:learny/screens/lesson_timeline_tab.dart';
+import 'package:learny/screens/profile_screen.dart';
+import 'package:learny/theme/app_colors.dart';
+import 'package:learny/theme/system_ui_style.dart';
+import 'package:learny/widgets/progress_ring.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _selectedIndex = 0;
+  int _lessonTabSector = 1;
+  double _lessonTabCompletionPercent = 0;
+
+  static const _tabs = [
+    _HomeTab(
+      label: 'Lessons',
+      icon: Icons.edit_outlined,
+      selectedIcon: Icons.edit,
+    ),
+    _HomeTab(
+      label: 'Knowledge Base',
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book,
+    ),
+    _HomeTab(
+      label: 'Your Profile',
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+    ),
+  ];
+
+  void _onTabSelected(int index) {
+    if (_selectedIndex == index) {
+      return;
+    }
+    setState(() => _selectedIndex = index);
+  }
+
+  TextStyle? _appBarTitleStyle(BuildContext context) {
+    return Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: kHeaderTextColor,
+          fontSize: kAppBarTitleFontSize,
+          fontWeight: FontWeight.w600,
+        );
+  }
+
+  PreferredSizeWidget? _appBarForIndex(int index) {
+    return switch (index) {
+      0 => learnyAppBar(
+          context,
+          titleWidget: SizedBox(
+            width: double.infinity,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Sector $_lessonTabSector',
+                  style: _appBarTitleStyle(context),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Completion:',
+                      style: _appBarTitleStyle(context),
+                    ),
+                    const SizedBox(width: 8),
+                    ProgressRing(
+                      progress:
+                          (_lessonTabCompletionPercent / 100).clamp(0.0, 1.0),
+                      trackColor: kAppBarProgressRingTrack,
+                      progressColor: kAppBarProgressRingProgress,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          showBackButton: false,
+          centerTitle: false,
+          titleHorizontalPadding: kLessonAppBarHorizontalPadding,
+        ),
+      1 => learnyAppBar(
+          context,
+          title: 'Knowledge Base',
+          showBackButton: false,
+        ),
+      2 => learnyAppBar(
+          context,
+          title: 'Your Profile',
+          showBackButton: false,
+        ),
+      _ => null,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: kSystemUiOverlay,
+      child: Scaffold(
+        appBar: _appBarForIndex(_selectedIndex),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            LessonTimelineTab(
+              onSectorChanged: (sector) {
+                if (_lessonTabSector != sector) {
+                  setState(() => _lessonTabSector = sector);
+                }
+              },
+              onCompletionChanged: (percent) {
+                if (_lessonTabCompletionPercent != percent) {
+                  setState(() => _lessonTabCompletionPercent = percent);
+                }
+              },
+            ),
+            const KnowledgeBaseScreen(),
+            const ProfileScreen(),
+          ],
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            border: Border(
+              top: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+                width: 1,
+              ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 56,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 50),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < _tabs.length; i++)
+                      _HomeNavButton(
+                        tab: _tabs[i],
+                        selected: _selectedIndex == i,
+                        onTap: () => _onTabSelected(i),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeTab {
+  const _HomeTab({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
+class _HomeNavButton extends StatelessWidget {
+  const _HomeNavButton({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _HomeTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return IconButton(
+      tooltip: tab.label,
+      onPressed: onTap,
+      icon: Icon(
+        selected ? tab.selectedIcon : tab.icon,
+        size: 28,
+        color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}

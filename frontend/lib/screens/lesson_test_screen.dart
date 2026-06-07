@@ -3,6 +3,7 @@ import 'package:learny/models/lesson.dart';
 import 'package:learny/models/test_result.dart';
 import 'package:learny/navigation/app_navigation.dart';
 import 'package:learny/screens/lesson_test_result_screen.dart';
+import 'package:learny/theme/app_colors.dart';
 
 class LessonTestScreen extends StatefulWidget {
   const LessonTestScreen({
@@ -50,19 +51,17 @@ class _LessonTestScreenState extends State<LessonTestScreen> {
     );
   }
 
+  String get _appBarTitle =>
+      'Test for sector ${widget.sector} Lesson ${widget.lesson.lesson}';
+
   @override
   Widget build(BuildContext context) {
     return LearnyPopToMainScope(
       child: Scaffold(
-        appBar: learnyAppBar(context),
+        appBar: learnyAppBar(context, title: _appBarTitle),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              'Test for sector ${widget.sector} Lesson ${widget.lesson.lesson}',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 24),
             for (var i = 0; i < _questions.length; i++) ...[
               _QuestionBlock(
                 question: _questions[i],
@@ -92,28 +91,58 @@ class _QuestionBlock extends StatelessWidget {
   final TestQuestion question;
   final TextEditingController controller;
 
+  static const Color _cardBackground = Color.fromRGBO(246, 249, 252, 1);
+
+  InputDecoration _answerDecoration(BuildContext context) {
+    final outline = Theme.of(context).colorScheme.outlineVariant;
+
+    return InputDecoration(
+      hintText: 'Your answer',
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      border: UnderlineInputBorder(
+        borderSide: BorderSide(color: outline),
+      ),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: outline),
+      ),
+      focusedBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: kTimelineBlue, width: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '${question.index}. ${question.problem}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Your answer',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
+    final outline = Theme.of(context).colorScheme.outlineVariant;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${question.index}. ${question.problem}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            decoration: _answerDecoration(context),
+          ),
+        ],
       ),
     );
   }
