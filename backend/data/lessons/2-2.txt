@@ -1,2 +1,7 @@
 Weclome to the second lesson of the second chapter!
+#C
 Welcome to Learny!!!
+1. як ти?-how are you?
+#TEST
+
+1. як ти?-how are you?

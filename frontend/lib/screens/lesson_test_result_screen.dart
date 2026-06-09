@@ -43,17 +43,15 @@ class _LessonTestResultScreenState extends State<LessonTestResultScreen> {
         widget.results.where((result) => result.isCorrect).length;
     final totalCount = widget.results.length;
 
+    final appBarTitle =
+        'Test for sector ${widget.sector} Lesson ${widget.lessonNumber}';
+
     return LearnyPopToMainScope(
       child: Scaffold(
-        appBar: learnyAppBar(context),
+        appBar: learnyAppBar(context, title: appBarTitle),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              'Test for sector ${widget.sector} Lesson ${widget.lessonNumber}',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
             Text(
               '$correctCount/$totalCount correct answers',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -108,9 +106,11 @@ class _ResultBlock extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your answer: ${result.userAnswer.trim().isEmpty ? '—' : result.userAnswer}',
+              'Your answer: ${result.userAnswer.trim().isEmpty ? '—' : normalizeTestAnswer(result.userAnswer)}',
             ),
-            Text('Correct answer: ${result.question.solution}'),
+            Text(
+              'Correct answer: ${normalizeTestAnswer(result.question.solution)}',
+            ),
           ],
         ),
       ),

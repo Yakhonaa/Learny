@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:learny/models/lesson.dart';
 import 'package:learny/navigation/app_navigation.dart';
 import 'package:learny/screens/lesson_test_screen.dart';
+import 'package:learny/theme/app_colors.dart';
 
 class LessonDetailScreen extends StatelessWidget {
   const LessonDetailScreen({
@@ -16,12 +17,29 @@ class LessonDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: learnyAppBar(context, title: lesson.header),
+      appBar: learnyAppBar(
+        context,
+        title: lesson.header,
+        subtitle: lesson.type.isNotEmpty ? lesson.type : null,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          lesson.text,
-          style: Theme.of(context).textTheme.bodyLarge,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (lesson.text.isNotEmpty)
+              Text(
+                lesson.text,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            if (lesson.hasRule) ...[
+              if (lesson.text.isNotEmpty) const SizedBox(height: 16),
+              Text(
+                lesson.rule,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ],
         ),
       ),
       bottomNavigationBar: lesson.hasTest
@@ -38,7 +56,8 @@ class LessonDetailScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('Start test'),
+                style: learnyActionButtonStyle(),
+                child: const Text('START TEST'),
               ),
             )
           : null,

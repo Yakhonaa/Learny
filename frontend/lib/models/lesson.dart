@@ -19,7 +19,7 @@ class TestQuestion {
     return TestQuestion(
       index: int.parse(match.group(1)!),
       problem: match.group(2)!.trim(),
-      solution: match.group(3)!.trim(),
+      solution: match.group(3)!.trim().toLowerCase(),
     );
   }
 }
@@ -28,14 +28,20 @@ class LessonEntry {
   const LessonEntry({
     required this.lesson,
     required this.header,
+    required this.type,
     required this.text,
+    required this.rule,
     required this.test,
   });
 
   final int lesson;
   final String header;
+  final String type;
   final String text;
+  final String rule;
   final List<String> test;
+
+  bool get hasRule => rule.isNotEmpty;
 
   bool get hasTest => test.isNotEmpty;
 
@@ -49,11 +55,16 @@ class LessonEntry {
         .map((line) => line as String)
         .toList();
 
+    final rawType = json['Type'] as String? ?? '';
+    final rawRule = json['Rule'] as String? ?? '';
+
     if (rawHeader != null) {
       return LessonEntry(
         lesson: (json['Lesson'] as num).toInt(),
         header: rawHeader,
+        type: rawType,
         text: rawText,
+        rule: rawRule,
         test: rawTest,
       );
     }
@@ -64,7 +75,9 @@ class LessonEntry {
       return LessonEntry(
         lesson: (json['Lesson'] as num).toInt(),
         header: rawText,
+        type: rawType,
         text: '',
+        rule: rawRule,
         test: rawTest,
       );
     }
@@ -72,7 +85,9 @@ class LessonEntry {
     return LessonEntry(
       lesson: (json['Lesson'] as num).toInt(),
       header: rawText.substring(0, newlineIndex),
+      type: rawType,
       text: rawText.substring(newlineIndex + 1),
+      rule: rawRule,
       test: rawTest,
     );
   }
@@ -101,10 +116,41 @@ class SectorLessons {
   }
 }
 
+class KnowledgeBaseLesson {
+  const KnowledgeBaseLesson({
+    required this.sector,
+    required this.lesson,
+  });
+
+  final int sector;
+  final LessonEntry lesson;
+}
+
 class AllLessonsResponse {
   const AllLessonsResponse({required this.sectors});
 
   final List<SectorLessons> sectors;
+
+  List<KnowledgeBaseLesson> knowledgeBaseLessonsForType(String type) {
+    final entries = <KnowledgeBaseLesson>[];
+    for (final sector in sectors) {
+      for (final lesson in sector.lessons) {
+        if (lesson.type == type && lesson.hasRule) {
+          entries.add(KnowledgeBaseLesson(sector: sector.sector, lesson: lesson));
+        }
+      }
+    }
+
+    entries.sort((a, b) {
+      final sectorCompare = b.sector.compareTo(a.sector);
+      if (sectorCompare != 0) {
+        return sectorCompare;
+      }
+      return b.lesson.lesson.compareTo(a.lesson.lesson);
+    });
+
+    return entries;
+  }
 
   factory AllLessonsResponse.fromJson(Map<String, dynamic> json) {
     final sectorsJson = json['Sectors'] as List<dynamic>;

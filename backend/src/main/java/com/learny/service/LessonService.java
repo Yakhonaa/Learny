@@ -25,6 +25,10 @@ import java.util.stream.Stream;
 public class LessonService {
 
     private static final Pattern FILENAME_PATTERN = Pattern.compile("^(\\d+)-(\\d+)\\.txt$");
+    private static final Pattern TYPE_MARKER_PATTERN =
+            Pattern.compile("^#\\s*([WRC])$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern RULE_MARKER_PATTERN =
+            Pattern.compile("(?m)^#RULE\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TEST_MARKER_PATTERN =
             Pattern.compile("(?m)^#TEST\\s*$", Pattern.CASE_INSENSITIVE);
 
@@ -103,27 +107,82 @@ public class LessonService {
 
     private LessonEntry parseLessonFile(int lesson, String content) {
         String normalized = content.replace("\r\n", "\n").replace('\r', '\n');
-        int newlineIndex = normalized.indexOf('\n');
+        int firstNewlineIndex = normalized.indexOf('\n');
 
-        if (newlineIndex < 0) {
-            return new LessonEntry(lesson, normalized, "", List.of());
+        if (firstNewlineIndex < 0) {
+            return new LessonEntry(lesson, normalized, "", "", "", List.of());
         }
 
-        String header = normalized.substring(0, newlineIndex);
-        String remainder = normalized.substring(newlineIndex + 1);
+        String header = normalized.substring(0, firstNewlineIndex);
+        String afterHeader = normalized.substring(firstNewlineIndex + 1);
+        String type = "";
+        String remainder = afterHeader;
 
-        Matcher testMatcher = TEST_MARKER_PATTERN.matcher(remainder);
+        int secondNewlineIndex = afterHeader.indexOf('\n');
+        if (secondNewlineIndex < 0) {
+            String mappedType = mapTypeMarker(afterHeader.trim());
+            if (!mappedType.isEmpty()) {
+                type = mappedType;
+                remainder = "";
+            }
+        } else {
+            String typeLine = afterHeader.substring(0, secondNewlineIndex).trim();
+            String mappedType = mapTypeMarker(typeLine);
+            if (!mappedType.isEmpty()) {
+                type = mappedType;
+                remainder = afterHeader.substring(secondNewlineIndex + 1);
+            }
+        }
+
+        BodySections sections = parseBody(remainder);
+        return new LessonEntry(lesson, header, type, sections.text(), sections.rule(), sections.test());
+    }
+
+    private BodySections parseBody(String remainder) {
+        String working = remainder;
+        String rule = "";
+
+        Matcher ruleMatcher = RULE_MARKER_PATTERN.matcher(working);
+        if (ruleMatcher.find()) {
+            int blockStart = ruleMatcher.start();
+            int contentStart = ruleMatcher.end();
+            if (ruleMatcher.find()) {
+                int contentEnd = ruleMatcher.start();
+                int blockEnd = ruleMatcher.end();
+                rule = working.substring(contentStart, contentEnd).strip();
+                working = (working.substring(0, blockStart) + working.substring(blockEnd)).strip();
+            }
+        }
+
+        Matcher testMatcher = TEST_MARKER_PATTERN.matcher(working);
         if (!testMatcher.find()) {
-            return new LessonEntry(lesson, header, remainder, List.of());
+            return new BodySections(working.stripTrailing(), rule, List.of());
         }
 
-        String text = remainder.substring(0, testMatcher.start()).stripTrailing();
-        String testSection = remainder.substring(testMatcher.end()).stripLeading();
+        String text = working.substring(0, testMatcher.start()).stripTrailing();
+        String testSection = working.substring(testMatcher.end()).stripLeading();
         List<String> testLines = testSection.lines()
                 .map(String::trim)
                 .filter(line -> !line.isEmpty())
                 .toList();
 
-        return new LessonEntry(lesson, header, text, testLines);
+        return new BodySections(text, rule, testLines);
+    }
+
+    private record BodySections(String text, String rule, List<String> test) {
+    }
+
+    private String mapTypeMarker(String typeLine) {
+        Matcher matcher = TYPE_MARKER_PATTERN.matcher(typeLine);
+        if (!matcher.matches()) {
+            return "";
+        }
+
+        return switch (matcher.group(1).toUpperCase()) {
+            case "W" -> "Words";
+            case "R" -> "Reading";
+            case "C" -> "Concept";
+            default -> "";
+        };
     }
 }

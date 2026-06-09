@@ -72,7 +72,8 @@ class _LessonTestScreenState extends State<LessonTestScreen> {
             const SizedBox(height: 8),
             FilledButton(
               onPressed: _submitTest,
-              child: const Text('Submit'),
+              style: learnyActionButtonStyle(),
+              child: const Text('SUBMIT'),
             ),
             const SizedBox(height: 16),
           ],

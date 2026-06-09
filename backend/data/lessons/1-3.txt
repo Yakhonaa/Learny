@@ -1,12 +1,13 @@
 Common verbs
-
+#W
 Memorize these words:
-
+#RULE
 1. Run - бігти
 2. Hide - прятати
 3. Play - грати
 4. Study - вчити
 5. Walk - ходити
+#RULE
 
 #TEST
 

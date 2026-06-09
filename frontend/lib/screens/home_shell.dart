@@ -129,7 +129,7 @@ class _HomeShellState extends State<HomeShell> {
               },
             ),
             const KnowledgeBaseScreen(),
-            const ProfileScreen(),
+            ProfileScreen(isActive: _selectedIndex == 2),
           ],
         ),
         bottomNavigationBar: Container(

@@ -59,6 +59,61 @@ class TestScoreStore {
 
 String lessonScoreKey(int sector, int lesson) => '$sector-$lesson';
 
+bool isLessonFullyScored(
+  int sector,
+  LessonEntry lesson,
+  Map<String, double> progress,
+) {
+  if (!lesson.hasTest) {
+    return false;
+  }
+
+  final ratio = progress[lessonScoreKey(sector, lesson.lesson)];
+  return ratio != null && ratio >= 1.0;
+}
+
+bool isLessonCompleteForUnlock(
+  int sector,
+  LessonEntry lesson,
+  Map<String, double> progress,
+) {
+  if (!lesson.hasTest) {
+    return true;
+  }
+
+  return isLessonFullyScored(sector, lesson, progress);
+}
+
+bool isLessonUnlocked(
+  SectorLessons sector,
+  int lessonIndex,
+  Map<String, double> progress,
+) {
+  if (lessonIndex <= 0) {
+    return true;
+  }
+
+  for (var i = 0; i < lessonIndex; i++) {
+    if (!isLessonCompleteForUnlock(
+      sector.sector,
+      sector.lessons[i],
+      progress,
+    )) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+bool isSectorFullyComplete(
+  int sector,
+  List<LessonEntry> lessons,
+  Map<String, double> progress,
+) {
+  return computeSectorCompletionPercent(sector, lessons, progress) >= 100;
+}
+
 /// Earned points vs max possible across all tests in [lessons] for [sector].
 double computeSectorCompletionPercent(
   int sector,
@@ -90,4 +145,34 @@ double computeSectorCompletionPercent(
   }
 
   return earned / maxScore * 100;
+}
+
+/// Earned correct answers vs max possible across every test in [sectors].
+({double earned, int maxScore}) computeTotalScore(
+  List<SectorLessons> sectors,
+  Map<String, double> progress,
+) {
+  var earned = 0.0;
+  var maxScore = 0;
+
+  for (final sector in sectors) {
+    for (final lesson in sector.lessons) {
+      if (!lesson.hasTest) {
+        continue;
+      }
+
+      final questionCount = lesson.testQuestions.length;
+      if (questionCount == 0) {
+        continue;
+      }
+
+      maxScore += questionCount;
+      final ratio = progress[lessonScoreKey(sector.sector, lesson.lesson)];
+      if (ratio != null) {
+        earned += ratio * questionCount;
+      }
+    }
+  }
+
+  return (earned: earned, maxScore: maxScore);
 }

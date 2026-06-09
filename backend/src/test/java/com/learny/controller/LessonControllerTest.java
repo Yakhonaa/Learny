@@ -31,8 +31,8 @@ class LessonControllerTest {
     void getAllLessons_returnsJsonWithExpectedFieldNames() throws Exception {
         when(lessonService.getAllLessons()).thenReturn(new AllLessonsResponse(List.of(
                 new SectorLessons(1, 4, List.of(
-                        new LessonEntry(1, "First header", "First body", List.of()),
-                        new LessonEntry(2, "Second header", "Second body", List.of(
+                        new LessonEntry(1, "First header", "Reading", "First body", "", List.of()),
+                        new LessonEntry(2, "Second header", "Words", "Second body", "Rule body", List.of(
                                 "1.Behind-позаду"
                         ))
                 ))
@@ -51,13 +51,17 @@ class LessonControllerTest {
                                 {
                                   "Lesson": 1,
                                   "Header": "First header",
+                                  "Type": "Reading",
                                   "Text": "First body",
+                                  "Rule": "",
                                   "Test": []
                                 },
                                 {
                                   "Lesson": 2,
                                   "Header": "Second header",
+                                  "Type": "Words",
                                   "Text": "Second body",
+                                  "Rule": "Rule body",
                                   "Test": ["1.Behind-позаду"]
                                 }
                               ]

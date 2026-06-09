@@ -9,7 +9,9 @@ void popToMain(BuildContext context) {
 PreferredSizeWidget learnyAppBar(
   BuildContext context, {
   String? title,
+  String? subtitle,
   Widget? titleWidget,
+  VoidCallback? onBack,
   bool showBackButton = true,
   bool centerTitle = true,
   double titleHorizontalPadding = 0,
@@ -17,20 +19,39 @@ PreferredSizeWidget learnyAppBar(
   final resolvedTitle = titleWidget ??
       (title == null
           ? null
-          : Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: kHeaderTextColor,
-                    fontSize: kAppBarTitleFontSize,
-                  ),
-            ));
+          : subtitle == null
+              ? Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: kHeaderTextColor,
+                        fontSize: kAppBarTitleFontSize,
+                      ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: kHeaderTextColor,
+                            fontSize: kAppBarTitleFontSize,
+                          ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: kHeaderTextColor.withValues(alpha: 0.7),
+                          ),
+                    ),
+                  ],
+                ));
 
   return AppBar(
     automaticallyImplyLeading: showBackButton,
     centerTitle: centerTitle,
     titleSpacing: titleHorizontalPadding > 0 ? 0 : null,
     leading: showBackButton
-        ? BackButton(onPressed: () => popToMain(context))
+        ? BackButton(onPressed: onBack ?? () => popToMain(context))
         : null,
     title: resolvedTitle == null
         ? null

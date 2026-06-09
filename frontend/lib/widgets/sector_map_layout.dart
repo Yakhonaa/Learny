@@ -7,11 +7,13 @@ import 'package:learny/widgets/sector_timeline.dart';
 class LessonNodeLayout {
   const LessonNodeLayout({
     required this.lesson,
+    required this.lessonIndex,
     required this.center,
     required this.rowTop,
   });
 
   final LessonEntry lesson;
+  final int lessonIndex;
   final Offset center;
   final double rowTop;
 }
@@ -126,13 +128,13 @@ SectorMapLayout buildSectorMapLayout({
       for (var lessonIndex = 0; lessonIndex < lessons.length; lessonIndex++)
         LessonNodeLayout(
           lesson: lessons[lessonIndex],
+          lessonIndex: lessonIndex,
           center: Offset(
             lineX,
             origin.dy + bubbleCenterY(lessonIndex, lessons.length, viewportHeight),
           ),
           rowTop: origin.dy +
-              bubbleCenterY(lessonIndex, lessons.length, viewportHeight) -
-              kBubbleSize / 2,
+              lessonRowTop(lessonIndex, lessons.length, viewportHeight),
         ),
     ];
 

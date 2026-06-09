@@ -12,9 +12,11 @@ class TestAnswerResult {
   final bool isCorrect;
 }
 
+String normalizeTestAnswer(String value) => value.trim().toLowerCase();
+
 bool compareAnswerCharacterByCharacter(String userAnswer, String expected) {
-  final user = userAnswer.trim();
-  final solution = expected.trim();
+  final user = normalizeTestAnswer(userAnswer);
+  final solution = normalizeTestAnswer(expected);
 
   if (user.length != solution.length) {
     return false;

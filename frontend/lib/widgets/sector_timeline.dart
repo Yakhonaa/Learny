@@ -11,7 +11,7 @@ const double kTimelineLeftMargin = 40;
 const double kBubbleSize = 50;
 const double kLineWidth = 6;
 const double kHeaderLeftGap = 12;
-const double kHeaderPadding = 20;
+const double kHeaderPadding = 12;
 const double kTimelineCornerRadius = 80;
 /// Horizontal run-out past the viewport edge so the next-sector bend stays
 /// off-screen while viewing the current sector.
@@ -19,6 +19,8 @@ const double kSectorHorizontalExtension = kTimelineCornerRadius;
 const double kTimelineTopLineSpacingFactor = 0.45;
 const double kHeaderBorderRadius = 12;
 const Color kHeaderBackground = Color(0xFFE3F2FD);
+/// Negative values shift lesson title rows above their timeline bubble.
+const double kLessonRowVerticalOffset = -10;
 
 double lessonSpacing(int lessonCount, double height) {
   return (height - kBubbleSize * lessonCount) / (lessonCount + 1);
@@ -28,6 +30,12 @@ double bubbleCenterY(int index, int lessonCount, double height) {
   final spacing = lessonSpacing(lessonCount, height);
   final visualIndex = lessonCount - 1 - index;
   return spacing + kBubbleSize / 2 + visualIndex * (spacing + kBubbleSize);
+}
+
+double lessonRowTop(int index, int lessonCount, double height) {
+  return bubbleCenterY(index, lessonCount, height) -
+      kBubbleSize / 2 +
+      kLessonRowVerticalOffset;
 }
 
 double sectorTopHorizontalY(int lessonCount, double height) {
@@ -89,11 +97,20 @@ class SectorTimeline extends StatelessWidget {
           ),
           for (var i = 0; i < lessons.length; i++)
             Positioned(
-              top: bubbleCenterY(i, lessons.length, height) - kBubbleSize / 2,
+              top: lessonRowTop(i, lessons.length, height),
               left: kTimelineLeftMargin,
               right: 16,
               child: LessonTimelineRow(
                 lesson: lessons[i],
+                isLocked: !isLessonUnlocked(
+                  SectorLessons(
+                    sector: sector,
+                    lessonCount: lessons.length,
+                    lessons: lessons,
+                  ),
+                  i,
+                  testProgress,
+                ),
                 onTap: () => _openLesson(context, lessons[i]),
               ),
             ),
@@ -108,45 +125,69 @@ class LessonTimelineRow extends StatelessWidget {
     super.key,
     required this.lesson,
     required this.onTap,
+    this.isLocked = false,
   });
 
   final LessonEntry lesson;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(
-              width: kBubbleSize,
-              height: kBubbleSize,
-            ),
-            const SizedBox(width: kHeaderLeftGap),
-            Expanded(
+    final textColor = isLocked
+        ? kHeaderTextColor.withValues(alpha: 0.45)
+        : kHeaderTextColor;
+
+    return Opacity(
+      opacity: isLocked ? 0.55 : 1,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(
+            width: kBubbleSize,
+            height: kBubbleSize,
+          ),
+          const SizedBox(width: kHeaderLeftGap),
+          Expanded(
+            child: GestureDetector(
+              onTap: isLocked ? null : onTap,
               child: Container(
                 constraints: const BoxConstraints(minHeight: kBubbleSize),
                 padding: const EdgeInsets.all(kHeaderPadding),
                 decoration: BoxDecoration(
-                  color: kHeaderBackground,
+                  color: isLocked
+                      ? kHeaderBackground.withValues(alpha: 0.65)
+                      : kHeaderBackground,
                   borderRadius: BorderRadius.circular(kHeaderBorderRadius),
                 ),
-                child: Text(
-                  lesson.header,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 3,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: kHeaderTextColor,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      lesson.header,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: textColor,
+                          ),
+                    ),
+                    if (lesson.type.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        lesson.type,
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: textColor.withValues(alpha: 0.7),
+                                ),
                       ),
+                    ],
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

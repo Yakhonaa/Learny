@@ -124,6 +124,9 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     if (targetIndex < 0 || targetIndex >= _layout.sectors.length) {
       return;
     }
+    if (targetIndex > _sectorIndex && !_canAdvanceToNextSector()) {
+      return;
+    }
 
     _startSnapAnimation(
       begin: _layout.cameraOffsetFor(_sectorIndex),
@@ -175,11 +178,36 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     return const Offset(1, 1);
   }
 
-  Future<void> _openLesson(int sector, LessonEntry lesson) async {
+  bool _isLessonLocked(SectorLessons sector, int lessonIndex) {
+    return !isLessonUnlocked(sector, lessonIndex, widget.testProgress);
+  }
+
+  bool _canAdvanceToNextSector() {
+    if (!_canGoNext || _isAnimating) {
+      return false;
+    }
+
+    final currentSector = _layout.sectors[_sectorIndex];
+    return isSectorFullyComplete(
+      currentSector.sector,
+      currentSector.lessons,
+      widget.testProgress,
+    );
+  }
+
+  Future<void> _openLesson(
+    SectorLessons sector,
+    LessonEntry lesson,
+    int lessonIndex,
+  ) async {
+    if (_isLessonLocked(sector, lessonIndex)) {
+      return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => LessonDetailScreen(
-          sector: sector,
+          sector: sector.sector,
           lesson: lesson,
         ),
       ),
@@ -194,8 +222,9 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     }
 
     final offset = _currentOffset;
-    final canAdvance = _canGoNext && !_isAnimating;
+    final canAdvance = _canAdvanceToNextSector();
     final canRetreat = _canGoPrevious && !_isAnimating;
+    final disabledNavColor = kHeaderTextColor.withValues(alpha: 0.35);
 
     return SizedBox(
       width: widget.viewportWidth,
@@ -233,9 +262,14 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
                       width: double.infinity,
                       child: LessonTimelineRow(
                         lesson: node.lesson,
+                        isLocked: _isLessonLocked(
+                          widget.sectors[sectorIdx],
+                          node.lessonIndex,
+                        ),
                         onTap: () => _openLesson(
-                          _layout.sectors[sectorIdx].sector,
+                          widget.sectors[sectorIdx],
                           node.lesson,
+                          node.lessonIndex,
                         ),
                       ),
                     ),
@@ -248,7 +282,7 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
                 onPressed:
                     canRetreat ? () => _goToSector(_sectorIndex - 1) : null,
                 icon: const Icon(Icons.arrow_back),
-                color: kHeaderTextColor,
+                color: canRetreat ? kHeaderTextColor : disabledNavColor,
               ),
             ),
             Positioned(
@@ -259,7 +293,7 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
                 onPressed:
                     canAdvance ? () => _goToSector(_sectorIndex + 1) : null,
                 icon: const Icon(Icons.arrow_forward),
-                color: kHeaderTextColor,
+                color: canAdvance ? kHeaderTextColor : disabledNavColor,
               ),
             ),
           ],

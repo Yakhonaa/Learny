@@ -34,3 +34,22 @@ const double kSectorTitleLetterSpacing = 1.2;
 
 /// Horizontal padding inside the lessons tab app bar title row.
 const double kLessonAppBarHorizontalPadding = 35;
+
+const double kActionButtonHeight = 56;
+const double kActionButtonFontSize = 18;
+const double kActionButtonBorderRadius = 20;
+
+ButtonStyle learnyActionButtonStyle() {
+  return FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(kActionButtonHeight),
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kActionButtonBorderRadius),
+    ),
+    textStyle: const TextStyle(
+      fontSize: kActionButtonFontSize,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1,
+    ),
+  );
+}

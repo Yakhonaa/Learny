@@ -1,3 +1,7 @@
-Welcome to the first lesson of sector 2!!
+Simple phrases
+#R
+1.прийду через пять хвилин - Will be in five minutes
 
-Welcome to Learny!!!
+#TEST
+1.прийду через пять хвилин - Will be in five minutes
+
