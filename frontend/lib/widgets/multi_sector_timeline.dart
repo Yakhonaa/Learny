@@ -47,7 +47,6 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     super.initState();
     _layout = _buildLayout();
     _snapController = AnimationController(vsync: this, duration: _snapDuration);
-    _snapController.addListener(() => setState(() {}));
     _snapController.addStatusListener(_onSnapStatus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.onSectorIndexChanged?.call(_sectorIndex);
@@ -63,6 +62,7 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
       _layout = _buildLayout();
       _sectorIndex = _sectorIndex.clamp(0, _layout.sectors.length - 1);
       _snapTargetIndex = null;
+      _snapAnimation = null;
     }
   }
 
@@ -94,28 +94,13 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     widget.onSectorIndexChanged?.call(_sectorIndex);
   }
 
-  Offset get _currentOffset {
-    if (_snapAnimation != null) {
-      return _snapAnimation!.value;
-    }
-    return _layout.cameraOffsetFor(_sectorIndex);
-  }
+  Offset get _restOffset => _layout.cameraOffsetFor(_sectorIndex);
 
   bool get _canGoNext => _sectorIndex < _layout.sectors.length - 1;
 
   bool get _canGoPrevious => _sectorIndex > 0;
 
   bool get _isAnimating => _snapController.isAnimating;
-
-  bool _isSectorVisible(int layoutIndex) {
-    if (layoutIndex == _sectorIndex) {
-      return true;
-    }
-    if (_snapTargetIndex != null && layoutIndex == _snapTargetIndex) {
-      return true;
-    }
-    return false;
-  }
 
   void _goToSector(int targetIndex) {
     if (_isAnimating || targetIndex == _sectorIndex) {
@@ -153,7 +138,6 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     _snapAnimation = Tween<Offset>(begin: begin, end: end).animate(
       CurvedAnimation(parent: _snapController, curve: Curves.easeOutCubic),
     );
-    setState(() {});
 
     if (durationMs == 0) {
       setState(() {
@@ -221,7 +205,6 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
       return const Center(child: Text('No lessons found.'));
     }
 
-    final offset = _currentOffset;
     final canAdvance = _canAdvanceToNextSector();
     final canRetreat = _canGoPrevious && !_isAnimating;
     final disabledNavColor = kHeaderTextColor.withValues(alpha: 0.35);
@@ -233,47 +216,25 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Transform.translate(
-              offset: offset,
-              child: SizedBox(
-                width: _layout.mapWidth,
-                height: _layout.mapHeight,
-                child: CustomPaint(
-                  size: Size(_layout.mapWidth, _layout.mapHeight),
-                  painter: MultiSectorTimelinePainter(
-                    layout: _layout,
-                    testProgress: widget.testProgress,
-                  ),
+            AnimatedBuilder(
+              animation: _snapController,
+              builder: (context, child) {
+                final offset = _snapAnimation?.value ?? _restOffset;
+                return Transform.translate(
+                  offset: offset,
+                  child: child,
+                );
+              },
+              child: RepaintBoundary(
+                child: _TimelineMapLayer(
+                  layout: _layout,
+                  sectors: widget.sectors,
+                  testProgress: widget.testProgress,
+                  isLessonLocked: _isLessonLocked,
+                  onOpenLesson: _openLesson,
                 ),
               ),
             ),
-            for (var sectorIdx = 0;
-                sectorIdx < _layout.sectors.length;
-                sectorIdx++)
-              if (_isSectorVisible(sectorIdx))
-                for (final node in _layout.sectors[sectorIdx].lessonNodes)
-                  Positioned(
-                    top: node.rowTop + offset.dy,
-                    left: _layout.sectors[sectorIdx].origin.dx +
-                        kTimelineLeftMargin +
-                        offset.dx,
-                    width: widget.viewportWidth - kTimelineLeftMargin - 16,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: LessonTimelineRow(
-                        lesson: node.lesson,
-                        isLocked: _isLessonLocked(
-                          widget.sectors[sectorIdx],
-                          node.lessonIndex,
-                        ),
-                        onTap: () => _openLesson(
-                          widget.sectors[sectorIdx],
-                          node.lesson,
-                          node.lessonIndex,
-                        ),
-                      ),
-                    ),
-                  ),
             Positioned(
               top: 0,
               left: 0,
@@ -298,6 +259,70 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TimelineMapLayer extends StatelessWidget {
+  const _TimelineMapLayer({
+    required this.layout,
+    required this.sectors,
+    required this.testProgress,
+    required this.isLessonLocked,
+    required this.onOpenLesson,
+  });
+
+  final SectorMapLayout layout;
+  final List<SectorLessons> sectors;
+  final Map<String, double> testProgress;
+  final bool Function(SectorLessons sector, int lessonIndex) isLessonLocked;
+  final Future<void> Function(
+    SectorLessons sector,
+    LessonEntry lesson,
+    int lessonIndex,
+  ) onOpenLesson;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: layout.mapWidth,
+      height: layout.mapHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CustomPaint(
+            size: Size(layout.mapWidth, layout.mapHeight),
+            painter: MultiSectorTimelinePainter(
+              layout: layout,
+              testProgress: testProgress,
+            ),
+            isComplex: true,
+            willChange: false,
+          ),
+          for (var sectorIdx = 0; sectorIdx < layout.sectors.length; sectorIdx++)
+            for (final node in layout.sectors[sectorIdx].lessonNodes)
+              Positioned(
+                top: node.rowTop,
+                left: layout.sectors[sectorIdx].origin.dx + kTimelineLeftMargin,
+                width: layout.viewportWidth - kTimelineLeftMargin - 16,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: LessonTimelineRow(
+                    lesson: node.lesson,
+                    isLocked: isLessonLocked(
+                      sectors[sectorIdx],
+                      node.lessonIndex,
+                    ),
+                    onTap: () => onOpenLesson(
+                      sectors[sectorIdx],
+                      node.lesson,
+                      node.lessonIndex,
+                    ),
+                  ),
+                ),
+              ),
+        ],
       ),
     );
   }
@@ -431,8 +456,6 @@ class MultiSectorTimelinePainter extends CustomPainter {
     final exitX = exit.dx;
     final exitY = exit.dy;
 
-    // Mirror of sector 1's top-left bend: there the arc turns down into the
-    // vertical; here it turns up into the next sector's column.
     canvas.drawLine(
       Offset(exitX, exitY - radius),
       Offset(exitX, entry.dy),
