@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:learny/config/api_config.dart';
 import 'package:learny/models/lesson.dart';
-import 'package:learny/services/lesson_api.dart';
+import 'package:learny/services/lesson_repository.dart';
 import 'package:learny/services/test_score_store.dart';
 import 'package:learny/theme/app_colors.dart';
 import 'package:learny/widgets/progress_ring.dart';
@@ -49,8 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
 
     try {
-      final lessons =
-          await LessonApi(baseUrl: ApiConfig.baseUrl).fetchAllLessons();
+      final lessons = await LessonRepository().loadAllLessons();
       final progress = await TestScoreStore.loadAllProgress(
         lessons.sectors.expand(
           (sector) => sector.lessons.map(

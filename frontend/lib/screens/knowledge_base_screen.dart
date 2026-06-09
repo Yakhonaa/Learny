@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:learny/config/api_config.dart';
 import 'package:learny/models/lesson.dart';
 import 'package:learny/screens/knowledge_base_type_screen.dart';
-import 'package:learny/services/lesson_api.dart';
+import 'package:learny/services/lesson_repository.dart';
 import 'package:learny/services/test_score_store.dart';
 import 'package:learny/theme/app_colors.dart';
 
@@ -64,8 +63,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
     });
 
     try {
-      final lessons =
-          await LessonApi(baseUrl: ApiConfig.baseUrl).fetchAllLessons();
+      final lessons = await LessonRepository().loadAllLessons();
       final progress = await TestScoreStore.loadAllProgress(
         lessons.sectors.expand(
           (sector) => sector.lessons.map(

@@ -1,0 +1,29 @@
+simple verbs and nouns
+#W 
+
+#RULE
+1. Read - читати
+2. Write - писати
+3. Walk - ходити 
+4. Run - бігти
+5. Take - взяти
+6. Book - книга
+7. Notebook - зошит
+8. Outside - на вулиці
+9. Field - поле
+10. jacket - куртка
+#RULE
+
+#TEST 
+1. Read - читати
+2. Write - писати
+3. Walk - ходити 
+4. Run - бігти
+5. Take - взяти
+6. Book - книга
+7. Notebook - зошит
+8. Outside - на вулиці
+9. Field - поле
+10. jacket - куртка
+
+

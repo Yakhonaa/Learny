@@ -15,6 +15,11 @@ class TestScoreStore {
       return;
     }
 
+    final existingProgress = await getProgress(sector, lesson);
+    if (existingProgress != null && existingProgress >= 1.0) {
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _key(sector, lesson),

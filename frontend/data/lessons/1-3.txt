@@ -1,0 +1,26 @@
+Your first sentence
+#C
+Твоє перше речення
+
+#RULE
+
+Настав час скласти твоє перше речення!
+Речення будуть прості, лише з використанням слів з останніх двох уроків
+
+1. We did it - ми зробили це
+2. They did it - вони зробили це
+3. I did it - я зробив це 
+4. We have done it - ми зробили це 
+5. You did it - ти зробив це 
+6. You have done it - ти зробив це
+7. I did these - я зробив їх
+#RULE
+
+#TEST
+1. We did it - ми зробили це
+2. They did it - вони зробили це
+3. I did it - я зробив це 
+4. We have done it - ми зробили це 
+5. You did it - ти зробив це 
+6. You have done it - ти зробив це
+7. I did these - я зробив їх

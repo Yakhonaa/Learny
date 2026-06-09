@@ -1,0 +1,46 @@
+Simple Sentences
+#C 
+
+#RULE
+В Англійській мові є слова is та are, які використовуються перед прикметниками
+та діями, які повторюються.
+дії які повторюються: бігти, ходити - running, walking
+
+просто береться дієслово у теперішньому часі: run, walk, та додається "ing"на кінець слова. Дієслово бігати "running" з двома "n" через виключення, а так це те саме "run"
+
+тому, щоб сказати, що хтось виконує постійну дію, або описати щось
+потрібно поставити is або are. Is - ставиться в однині, are - в множині
+Наприклад: 
+He is black - Він чорний
+They are white - Вони білі
+
+Але є виняток, коли говориш про себе потрібно казати "am" яке читається як "ем"
+I am running on a field - Я бігаю по полю
+I am white - я білий
+
+================================================================================
+
+Memorize these sentences(Запам'ятай ці речення):
+
+допомога:
+on - на/по, in - в
+
+1. I will take a book - Я візьму книгу
+2. They are running outside - Вони бігають на вулиці
+3. We are writing in a notebook - Ми пишемо у зошит
+4. I will take your jacket - Я візьму твою куртку
+5. We are walking on a field - Ми ходимо по полю 
+6. I am running on a field - Я бігаю по полю
+7. I have a book - у мене є книга
+8. They will have a notebook - у них буде зошит
+#RULE
+
+#TEST
+1. I will take a book - Я візьму книгу
+2. They are running outside - Вони бігають на вулиці
+3. We are writing in a notebook - Ми пишемо у зошит
+4. I will take your jacket - Я візьму твою куртку
+5. We are walking on a field - Ми ходимо по полю 
+6. I am running on a field - Я бігаю по полю
+7. I have a book - у мене є книга
+8. They will have a notebook - у них буде зошит

@@ -140,17 +140,18 @@ class LessonTimelineRow extends StatelessWidget {
 
     return Opacity(
       opacity: isLocked ? 0.55 : 1,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(
-            width: kBubbleSize,
-            height: kBubbleSize,
-          ),
-          const SizedBox(width: kHeaderLeftGap),
-          Expanded(
-            child: GestureDetector(
-              onTap: isLocked ? null : onTap,
+      child: GestureDetector(
+        onTap: isLocked ? null : onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(
+              width: kBubbleSize,
+              height: kBubbleSize,
+            ),
+            const SizedBox(width: kHeaderLeftGap),
+            Expanded(
               child: Container(
                 constraints: const BoxConstraints(minHeight: kBubbleSize),
                 padding: const EdgeInsets.all(kHeaderPadding),
@@ -186,8 +187,8 @@ class LessonTimelineRow extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

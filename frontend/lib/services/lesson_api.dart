@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:learny/models/lesson.dart';
 
+/// Legacy HTTP client for the Spring backend. The app loads lessons offline via
+/// [LessonRepository] instead; this class is kept for the unused backend.
 class LessonApi {
   LessonApi({String? baseUrl, http.Client? client})
       : baseUrl = baseUrl ?? '',

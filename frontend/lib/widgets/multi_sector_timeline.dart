@@ -33,7 +33,7 @@ class MultiSectorTimeline extends StatefulWidget {
 
 class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     with SingleTickerProviderStateMixin {
-  static const Duration _snapDuration = Duration(milliseconds: 320);
+  static const Duration _snapDuration = Duration(milliseconds: 600);
 
   late SectorMapLayout _layout;
   late AnimationController _snapController;
@@ -130,7 +130,7 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     final durationMs = (distance <= 0 || maxStride <= 0)
         ? 0
         : (_snapDuration.inMilliseconds * (distance / maxStride))
-            .clamp(180, _snapDuration.inMilliseconds)
+            .clamp(350, _snapDuration.inMilliseconds)
             .round();
 
     _snapController.duration = Duration(milliseconds: durationMs);
@@ -218,20 +218,53 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
           children: [
             AnimatedBuilder(
               animation: _snapController,
-              builder: (context, child) {
+              builder: (context, paintChild) {
                 final offset = _snapAnimation?.value ?? _restOffset;
-                return Transform.translate(
-                  offset: offset,
-                  child: child,
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Transform.translate(
+                      offset: offset,
+                      child: paintChild,
+                    ),
+                    for (var sectorIdx = 0;
+                        sectorIdx < _layout.sectors.length;
+                        sectorIdx++)
+                      for (final node
+                          in _layout.sectors[sectorIdx].lessonNodes)
+                        Positioned(
+                          top: node.rowTop + offset.dy,
+                          left: _layout.sectors[sectorIdx].origin.dx +
+                              kTimelineLeftMargin +
+                              offset.dx,
+                          width:
+                              widget.viewportWidth - kTimelineLeftMargin - 16,
+                          child: LessonTimelineRow(
+                            lesson: node.lesson,
+                            isLocked: _isLessonLocked(
+                              widget.sectors[sectorIdx],
+                              node.lessonIndex,
+                            ),
+                            onTap: () => _openLesson(
+                              widget.sectors[sectorIdx],
+                              node.lesson,
+                              node.lessonIndex,
+                            ),
+                          ),
+                        ),
+                  ],
                 );
               },
-              child: RepaintBoundary(
-                child: _TimelineMapLayer(
-                  layout: _layout,
-                  sectors: widget.sectors,
-                  testProgress: widget.testProgress,
-                  isLessonLocked: _isLessonLocked,
-                  onOpenLesson: _openLesson,
+              child: SizedBox(
+                width: _layout.mapWidth,
+                height: _layout.mapHeight,
+                child: CustomPaint(
+                  size: Size(_layout.mapWidth, _layout.mapHeight),
+                  painter: MultiSectorTimelinePainter(
+                    layout: _layout,
+                    testProgress: widget.testProgress,
+                  ),
+                  isComplex: true,
                 ),
               ),
             ),
@@ -264,70 +297,6 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
   }
 }
 
-class _TimelineMapLayer extends StatelessWidget {
-  const _TimelineMapLayer({
-    required this.layout,
-    required this.sectors,
-    required this.testProgress,
-    required this.isLessonLocked,
-    required this.onOpenLesson,
-  });
-
-  final SectorMapLayout layout;
-  final List<SectorLessons> sectors;
-  final Map<String, double> testProgress;
-  final bool Function(SectorLessons sector, int lessonIndex) isLessonLocked;
-  final Future<void> Function(
-    SectorLessons sector,
-    LessonEntry lesson,
-    int lessonIndex,
-  ) onOpenLesson;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: layout.mapWidth,
-      height: layout.mapHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          CustomPaint(
-            size: Size(layout.mapWidth, layout.mapHeight),
-            painter: MultiSectorTimelinePainter(
-              layout: layout,
-              testProgress: testProgress,
-            ),
-            isComplex: true,
-            willChange: false,
-          ),
-          for (var sectorIdx = 0; sectorIdx < layout.sectors.length; sectorIdx++)
-            for (final node in layout.sectors[sectorIdx].lessonNodes)
-              Positioned(
-                top: node.rowTop,
-                left: layout.sectors[sectorIdx].origin.dx + kTimelineLeftMargin,
-                width: layout.viewportWidth - kTimelineLeftMargin - 16,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: LessonTimelineRow(
-                    lesson: node.lesson,
-                    isLocked: isLessonLocked(
-                      sectors[sectorIdx],
-                      node.lessonIndex,
-                    ),
-                    onTap: () => onOpenLesson(
-                      sectors[sectorIdx],
-                      node.lesson,
-                      node.lessonIndex,
-                    ),
-                  ),
-                ),
-              ),
-        ],
-      ),
-    );
-  }
-}
-
 class MultiSectorTimelinePainter extends CustomPainter {
   MultiSectorTimelinePainter({
     required this.layout,
@@ -337,28 +306,32 @@ class MultiSectorTimelinePainter extends CustomPainter {
   final SectorMapLayout layout;
   final Map<String, double> testProgress;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final linePaint = Paint()
-      ..color = kTimelineBlue
+  Paint _strokePaintForSector(int sector) {
+    return Paint()
+      ..color = timelineColorForSector(sector)
       ..style = PaintingStyle.stroke
       ..strokeWidth = kLineWidth
       ..strokeCap = StrokeCap.round;
+  }
 
+  @override
+  void paint(Canvas canvas, Size size) {
     final fillPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-
-    final strokePaint = Paint()
-      ..color = kTimelineBlue
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = kLineWidth;
 
     for (var i = 0; i < layout.sectors.length; i++) {
       final sector = layout.sectors[i];
       if (sector.lessons.isEmpty) {
         continue;
       }
+
+      final sectorColor = timelineColorForSector(sector.sector);
+      final linePaint = _strokePaintForSector(sector.sector);
+      final bubbleStrokePaint = Paint()
+        ..color = sectorColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = kLineWidth;
 
       final hasNextSector = i < layout.sectors.length - 1;
       _drawSectorPath(
@@ -369,18 +342,19 @@ class MultiSectorTimelinePainter extends CustomPainter {
       );
 
       if (hasNextSector) {
+        final nextSector = layout.sectors[i + 1];
         _drawInterSectorConnector(
           canvas,
           exit: Offset(sector.exitX, sector.exitY),
-          entry: layout.sectors[i + 1].entryBottom,
+          entry: nextSector.entryBottom,
           cornerRadius: sector.cornerRadius,
-          paint: linePaint,
+          paint: _strokePaintForSector(nextSector.sector),
         );
       }
 
       for (final node in sector.lessonNodes) {
         canvas.drawCircle(node.center, kBubbleSize / 2, fillPaint);
-        canvas.drawCircle(node.center, kBubbleSize / 2, strokePaint);
+        canvas.drawCircle(node.center, kBubbleSize / 2, bubbleStrokePaint);
 
         if (node.lesson.hasTest) {
           ProgressRingPainter.paintRing(

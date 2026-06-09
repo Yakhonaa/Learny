@@ -12,6 +12,13 @@ const Color kTimelineBlue = Color.fromRGBO(
   1,
 );
 
+/// Timeline red for sector 2.
+const Color kTimelineRed = Color.fromRGBO(223, 47, 47, 1);
+
+Color timelineColorForSector(int sector) {
+  return sector == 2 ? kTimelineRed : kTimelineBlue;
+}
+
 /// Top app bar background tint. Lower alpha = lighter header; raise toward 1 for
 /// a stronger blue.
 const double kTopHeaderBackgroundAlpha = 0.5;

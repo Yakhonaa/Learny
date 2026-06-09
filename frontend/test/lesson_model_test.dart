@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learny/models/lesson.dart';
 import 'package:learny/models/test_result.dart';
 import 'package:learny/services/test_score_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('TestQuestion.parse splits index, problem, and solution', () {
@@ -121,6 +122,36 @@ void main() {
     expect(compareAnswerCharacterByCharacter('ПОЗАДУ', 'позаду'), isTrue);
     expect(compareAnswerCharacterByCharacter('позадi', 'позаду'), isFalse);
     expect(compareAnswerCharacterByCharacter('позад', 'позаду'), isFalse);
+  });
+
+  test('saveScore keeps an existing perfect score on retake', () async {
+    SharedPreferences.setMockInitialValues({
+      'test_score_1-1': '3/3',
+    });
+
+    await TestScoreStore.saveScore(
+      sector: 1,
+      lesson: 1,
+      correctCount: 1,
+      totalCount: 3,
+    );
+
+    expect(await TestScoreStore.getProgress(1, 1), 1.0);
+  });
+
+  test('saveScore updates a score that is below 100 percent', () async {
+    SharedPreferences.setMockInitialValues({
+      'test_score_1-1': '2/3',
+    });
+
+    await TestScoreStore.saveScore(
+      sector: 1,
+      lesson: 1,
+      correctCount: 3,
+      totalCount: 3,
+    );
+
+    expect(await TestScoreStore.getProgress(1, 1), 1.0);
   });
 
   test('computeTotalScore sums earned answers across all sectors', () {
