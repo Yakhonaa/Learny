@@ -17,6 +17,8 @@ const double kTimelineCornerRadius = 80;
 /// off-screen while viewing the current sector.
 const double kSectorHorizontalExtension = kTimelineCornerRadius;
 const double kTimelineTopLineSpacingFactor = 0.45;
+/// Shifts the entire timeline drawing (line, bubbles, lesson rows) downward.
+const double kTimelineVerticalOffset = 20;
 const double kHeaderBorderRadius = 12;
 const Color kHeaderBackground = Color(0xFFE3F2FD);
 /// Negative values shift lesson title rows above their timeline bubble.
@@ -29,7 +31,10 @@ double lessonSpacing(int lessonCount, double height) {
 double bubbleCenterY(int index, int lessonCount, double height) {
   final spacing = lessonSpacing(lessonCount, height);
   final visualIndex = lessonCount - 1 - index;
-  return spacing + kBubbleSize / 2 + visualIndex * (spacing + kBubbleSize);
+  return kTimelineVerticalOffset +
+      spacing +
+      kBubbleSize / 2 +
+      visualIndex * (spacing + kBubbleSize);
 }
 
 double lessonRowTop(int index, int lessonCount, double height) {
@@ -39,7 +44,8 @@ double lessonRowTop(int index, int lessonCount, double height) {
 }
 
 double sectorTopHorizontalY(int lessonCount, double height) {
-  return lessonSpacing(lessonCount, height) * kTimelineTopLineSpacingFactor;
+  return kTimelineVerticalOffset +
+      lessonSpacing(lessonCount, height) * kTimelineTopLineSpacingFactor;
 }
 
 double sectorLineBottom(int lessonCount, double height) {

@@ -199,6 +199,37 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
     widget.onLessonOpened?.call();
   }
 
+  List<Widget> _buildLessonRows({
+    required List<int> sectorIndices,
+    required Offset offset,
+  }) {
+    final rowWidth = widget.viewportWidth - kTimelineLeftMargin - 16;
+
+    return [
+      for (final sectorIdx in sectorIndices)
+        for (final node in _layout.sectors[sectorIdx].lessonNodes)
+          Positioned(
+            top: node.rowTop + offset.dy,
+            left: _layout.sectors[sectorIdx].origin.dx +
+                kTimelineLeftMargin +
+                offset.dx,
+            width: rowWidth,
+            child: LessonTimelineRow(
+              lesson: node.lesson,
+              isLocked: _isLessonLocked(
+                widget.sectors[sectorIdx],
+                node.lessonIndex,
+              ),
+              onTap: () => _openLesson(
+                widget.sectors[sectorIdx],
+                node.lesson,
+                node.lessonIndex,
+              ),
+            ),
+          ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_layout.sectors.isEmpty) {
@@ -220,53 +251,44 @@ class _MultiSectorTimelineState extends State<MultiSectorTimeline>
               animation: _snapController,
               builder: (context, paintChild) {
                 final offset = _snapAnimation?.value ?? _restOffset;
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Transform.translate(
-                      offset: offset,
-                      child: paintChild,
-                    ),
-                    for (var sectorIdx = 0;
-                        sectorIdx < _layout.sectors.length;
-                        sectorIdx++)
-                      for (final node
-                          in _layout.sectors[sectorIdx].lessonNodes)
-                        Positioned(
-                          top: node.rowTop + offset.dy,
-                          left: _layout.sectors[sectorIdx].origin.dx +
-                              kTimelineLeftMargin +
-                              offset.dx,
-                          width:
-                              widget.viewportWidth - kTimelineLeftMargin - 16,
-                          child: LessonTimelineRow(
-                            lesson: node.lesson,
-                            isLocked: _isLessonLocked(
-                              widget.sectors[sectorIdx],
-                              node.lessonIndex,
-                            ),
-                            onTap: () => _openLesson(
-                              widget.sectors[sectorIdx],
-                              node.lesson,
-                              node.lessonIndex,
-                            ),
-                          ),
-                        ),
-                  ],
+                return Transform.translate(
+                  offset: offset,
+                  child: paintChild,
                 );
               },
-              child: SizedBox(
-                width: _layout.mapWidth,
-                height: _layout.mapHeight,
-                child: CustomPaint(
-                  size: Size(_layout.mapWidth, _layout.mapHeight),
-                  painter: MultiSectorTimelinePainter(
-                    layout: _layout,
-                    testProgress: widget.testProgress,
+              child: RepaintBoundary(
+                child: SizedBox(
+                  width: _layout.mapWidth,
+                  height: _layout.mapHeight,
+                  child: CustomPaint(
+                    size: Size(_layout.mapWidth, _layout.mapHeight),
+                    painter: MultiSectorTimelinePainter(
+                      layout: _layout,
+                      testProgress: widget.testProgress,
+                    ),
+                    isComplex: true,
+                    willChange: false,
                   ),
-                  isComplex: true,
                 ),
               ),
+            ),
+            AnimatedBuilder(
+              animation: _snapController,
+              builder: (context, _) {
+                final offset = _snapAnimation?.value ?? _restOffset;
+                final sectorIndices = _snapController.isAnimating &&
+                        _snapTargetIndex != null
+                    ? <int>{_sectorIndex, _snapTargetIndex!}.toList()
+                    : <int>[_sectorIndex];
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: _buildLessonRows(
+                    sectorIndices: sectorIndices,
+                    offset: offset,
+                  ),
+                );
+              },
             ),
             Positioned(
               top: 0,

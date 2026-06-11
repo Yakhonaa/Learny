@@ -16,7 +16,7 @@ const Color kTimelineBlue = Color.fromRGBO(
 const Color kTimelineRed = Color.fromRGBO(223, 47, 47, 1);
 
 Color timelineColorForSector(int sector) {
-  return sector == 2 ? kTimelineRed : kTimelineBlue;
+  return sector == 2 ? kTimelineBlue: kTimelineBlue;
 }
 
 /// Top app bar background tint. Lower alpha = lighter header; raise toward 1 for
@@ -32,6 +32,9 @@ const Color kTopHeaderBackground = Color.fromRGBO(
 
 /// Matches lesson header text on the timeline.
 const Color kHeaderTextColor = Color(0xFF1D1B20);
+
+/// Light blue highlight behind the active bottom-nav tab.
+const Color kNavBarActiveBackground = Color(0xFFE3F2FD);
 
 /// App bar title size — change this to tweak header font size.
 const double kAppBarTitleFontSize = 18;

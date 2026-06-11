@@ -144,22 +144,10 @@ class _HomeShellState extends State<HomeShell> {
           ),
           child: SafeArea(
             top: false,
-            child: SizedBox(
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      _HomeNavButton(
-                        tab: _tabs[i],
-                        selected: _selectedIndex == i,
-                        onTap: () => _onTabSelected(i),
-                      ),
-                  ],
-                ),
-              ),
+            child: _HomeBottomNavBar(
+              selectedIndex: _selectedIndex,
+              tabs: _tabs,
+              onTabSelected: _onTabSelected,
             ),
           ),
         ),
@@ -180,6 +168,68 @@ class _HomeTab {
   final IconData selectedIcon;
 }
 
+class _HomeBottomNavBar extends StatelessWidget {
+  const _HomeBottomNavBar({
+    required this.selectedIndex,
+    required this.tabs,
+    required this.onTabSelected,
+  });
+
+  static const double _barHeight = 56;
+  static const double _indicatorInsetH = 14;
+  static const double _indicatorInsetV = 8;
+  static const Duration _slideDuration = Duration(milliseconds: 280);
+
+  final int selectedIndex;
+  final List<_HomeTab> tabs;
+  final ValueChanged<int> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _barHeight,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tabWidth = constraints.maxWidth / tabs.length;
+          final indicatorWidth = tabWidth - _indicatorInsetH * 2;
+          final indicatorLeft = tabWidth * selectedIndex + _indicatorInsetH;
+
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: _slideDuration,
+                curve: Curves.easeOutCubic,
+                left: indicatorLeft,
+                top: _indicatorInsetV,
+                width: indicatorWidth,
+                height: _barHeight - _indicatorInsetV * 2,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: kNavBarActiveBackground,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    Expanded(
+                      child: _HomeNavButton(
+                        tab: tabs[i],
+                        selected: selectedIndex == i,
+                        onTap: () => onTabSelected(i),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _HomeNavButton extends StatelessWidget {
   const _HomeNavButton({
     required this.tab,
@@ -195,13 +245,23 @@ class _HomeNavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return IconButton(
-      tooltip: tab.label,
-      onPressed: onTap,
-      icon: Icon(
-        selected ? tab.selectedIcon : tab.icon,
-        size: 28,
-        color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Semantics(
+        button: true,
+        label: tab.label,
+        child: SizedBox(
+          height: 56,
+          child: Center(
+            child: Icon(
+              selected ? tab.selectedIcon : tab.icon,
+              size: 28,
+              color:
+                  selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,5 @@
 Positional Sentences
-#C
+#R
 
 #RULE
 1. They are behind you - вони позаду тебе
