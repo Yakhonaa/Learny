@@ -1,0 +1,73 @@
+Adjectives in time
+#C 
+
+Якщо хочеш описати щось, потрібен іменник і прикметник, та слово "is/are" в залежності від іменника
+
+It is happy
+You are happy
+He is happy
+She is happy
+We are happy
+They are happy
+
+Але час також впливає на опис, тому, у минулому потрібно казати "was/were" у майбутньому "will be"
+
+It will be happy - воно буде щасливим
+It was happy - воно було щасливим
+
+They will be happy - вони будуть щасливими
+They were happy - вони були щасливими
+
+You will be happy - ти будеш щасливий
+You were happy - ти був щасливий 
+
+================================================================================
+
+Також важливе розташування:
+The forest is big - ліс великий 
+The ocean is big - окен великий
+
+A big ocean - великий океан
+A big forest - великий ліс
+
+приклади які не будуть у тесті:
+1. You are tall - ти високий
+2. You were tall - ти був високий
+3. You will be tall - ти будеш високий
+4. They are big - вони великі
+5. It is angry - воно зле
+6. You are lucky - ти удачливий
+7. It is important це важливо
+8. It was important - це було важливо
+9. You were short - ти був низький
+10. It is heavy - воно важке
+11. You were near me - Ти був біля мене 
+12. We were near you - Ми були біля тебе
+13. They will be near you - Вони будуть біля тебе
+
+
+Тестові речення:
+#RE
+1. This city is big - це місто велике
+2. This country will be important - ця країна буде важливою
+3. The street is important - вулиця важлива
+4. this lake is big - це озеро велике
+5. the lake was big - озеро було великим
+6. the book was interesting - книга була цікавою
+7. This city was tiny - це місто крихітне
+8. We were a small country - ми були маленькою країною
+9. Our forest will be beautifull - наш ліс буде гарним
+10. Your magazine is interesting - твій журнал цікавий
+#RE
+
+#TEST
+1. This city is big - це місто велике
+2. This country will be important - ця країна буде важливою
+3. The street is important - вулиця важлива
+4. this lake is big - це озеро велике
+5. the lake was big - озеро було великим
+6. the book was interesting - книга була цікавою
+7. This city was tiny - це місто крихітне
+8. We were a small country - ми були маленькою країною
+9. Our forest will be beautifull - наш ліс буде гарним
+10. Your magazine is interesting - твій журнал цікавий

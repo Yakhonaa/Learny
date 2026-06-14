@@ -3,6 +3,7 @@ import 'package:learny/models/lesson.dart';
 final RegExp _filenamePattern = RegExp(r'^(\d+)-(\d+)\.txt$');
 final RegExp _typeMarkerPattern = RegExp(r'^#\s*([WRC])$', caseSensitive: false);
 final RegExp _ruleMarkerPattern = RegExp(r'^#RULE\s*$', multiLine: true, caseSensitive: false);
+final RegExp _reMarkerPattern = RegExp(r'^#RE\s*$', multiLine: true, caseSensitive: false);
 final RegExp _testMarkerPattern = RegExp(r'^#TEST\s*$', multiLine: true, caseSensitive: false);
 
 class LessonParser {
@@ -55,6 +56,7 @@ class LessonParser {
         type: '',
         text: '',
         rule: '',
+        practice: const [],
         test: const [],
       );
     }
@@ -87,38 +89,94 @@ class LessonParser {
       type: type,
       text: sections.text,
       rule: sections.rule,
+      practice: sections.practice,
       test: sections.test,
     );
   }
 
   static _BodySections _parseBody(String remainder) {
-    var working = remainder;
-    var rule = '';
+    final practiceExtraction = _extractPracticeMarkers(remainder);
+    var working = practiceExtraction.working;
+    final practice = practiceExtraction.practice;
 
-    final ruleMatches = _ruleMarkerPattern.allMatches(working).toList();
-    if (ruleMatches.length >= 2) {
-      final blockStart = ruleMatches[0].start;
-      final contentStart = ruleMatches[0].end;
-      final contentEnd = ruleMatches[1].start;
-      final blockEnd = ruleMatches[1].end;
-      rule = working.substring(contentStart, contentEnd).trim();
-      working = (working.substring(0, blockStart) + working.substring(blockEnd)).trim();
+    var rule = '';
+    final ruleSection = _extractDelimitedSection(working, _ruleMarkerPattern);
+    if (ruleSection != null) {
+      rule = ruleSection.content;
+      working = ruleSection.remainder;
     }
 
     final testMatch = _testMarkerPattern.firstMatch(working);
     if (testMatch == null) {
-      return _BodySections(text: working.trimRight(), rule: rule, test: const []);
+      return _BodySections(
+        text: working.trimRight(),
+        rule: rule,
+        practice: practice,
+        test: const [],
+      );
     }
 
     final text = working.substring(0, testMatch.start).trimRight();
     final testSection = working.substring(testMatch.end).trimLeft();
-    final testLines = testSection
+    final testLines = _linesFromSection(testSection);
+
+    return _BodySections(
+      text: text,
+      rule: rule,
+      practice: practice,
+      test: testLines,
+    );
+  }
+
+  /// Strips `#RE` marker lines but keeps their inner content in place so it can
+  /// flow into the surrounding `#RULE` text shown on the lesson page.
+  static ({List<String> practice, String working}) _extractPracticeMarkers(
+    String working,
+  ) {
+    final matches = _reMarkerPattern.allMatches(working).toList();
+    if (matches.length < 2) {
+      return (practice: const <String>[], working: working);
+    }
+
+    final blockStart = matches[0].start;
+    final contentStart = matches[0].end;
+    final contentEnd = matches[1].start;
+    final blockEnd = matches[1].end;
+    final content = working.substring(contentStart, contentEnd).trim();
+    final practice = _linesFromSection(content);
+    final innerContent = content.isEmpty ? '' : '\n$content\n';
+    final updatedWorking =
+        working.substring(0, blockStart) + innerContent + working.substring(blockEnd);
+
+    return (practice: practice, working: updatedWorking);
+  }
+
+  static ({String content, String remainder})? _extractDelimitedSection(
+    String working,
+    RegExp markerPattern,
+  ) {
+    final matches = markerPattern.allMatches(working).toList();
+    if (matches.length < 2) {
+      return null;
+    }
+
+    final blockStart = matches[0].start;
+    final contentStart = matches[0].end;
+    final contentEnd = matches[1].start;
+    final blockEnd = matches[1].end;
+    final content = working.substring(contentStart, contentEnd).trim();
+    final remainder =
+        (working.substring(0, blockStart) + working.substring(blockEnd)).trim();
+
+    return (content: content, remainder: remainder);
+  }
+
+  static List<String> _linesFromSection(String content) {
+    return content
         .split('\n')
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList();
-
-    return _BodySections(text: text, rule: rule, test: testLines);
   }
 
   static String _mapTypeMarker(String typeLine) {
@@ -140,10 +198,12 @@ class _BodySections {
   const _BodySections({
     required this.text,
     required this.rule,
+    required this.practice,
     required this.test,
   });
 
   final String text;
   final String rule;
+  final List<String> practice;
   final List<String> test;
 }

@@ -47,4 +47,33 @@ Body two
     expect(lesson.type, 'Words');
     expect(lesson.text, 'Body');
   });
+
+  test('LessonParser.parseLessonFile extracts #RE practice and keeps content in rule', () {
+    final lesson = LessonParser.parseLessonFile(3, '''
+Continious actions
+#C
+#RULE
+Rule intro
+#RE
+1. I will be reading - Я буду читати
+2. They were walking - Вони ходили
+#RE
+#RULE
+
+#TEST
+1. I will be reading - Я буду читати
+''');
+
+    expect(lesson.type, 'Concept');
+    expect(lesson.rule, contains('Rule intro'));
+    expect(lesson.rule, contains('1. I will be reading - Я буду читати'));
+    expect(lesson.rule, contains('2. They were walking - Вони ходили'));
+    expect(lesson.rule, isNot(contains('#RE')));
+    expect(lesson.practice, [
+      '1. I will be reading - Я буду читати',
+      '2. They were walking - Вони ходили',
+    ]);
+    expect(lesson.wordPairs, hasLength(2));
+    expect(lesson.test, ['1. I will be reading - Я буду читати']);
+  });
 }

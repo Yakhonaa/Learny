@@ -60,9 +60,57 @@ class TestScoreStore {
     }
     return progress;
   }
+
+  /// Marks the first [count] lessons in global order as fully completed.
+  ///
+  /// Order is sector ascending, then lesson number ascending within each sector.
+  /// Lessons without tests count toward [count] but do not create stored scores.
+  /// Returns how many lessons were included (may be less than [count] if fewer exist).
+  static Future<int> markFirstNLessonsComplete({
+    required AllLessonsResponse lessons,
+    required int count,
+  }) async {
+    if (count <= 0) {
+      return 0;
+    }
+
+    var included = 0;
+    for (final entry in lessonsInOrderFromBeginning(lessons)) {
+      if (included >= count) {
+        break;
+      }
+
+      final lesson = entry.lesson;
+      if (lesson.hasTest) {
+        final questionCount = lesson.testQuestions.length;
+        if (questionCount > 0) {
+          await saveScore(
+            sector: entry.sector,
+            lesson: lesson.lesson,
+            correctCount: questionCount,
+            totalCount: questionCount,
+          );
+        }
+      }
+
+      included++;
+    }
+
+    return included;
+  }
 }
 
 String lessonScoreKey(int sector, int lesson) => '$sector-$lesson';
+
+Iterable<({int sector, LessonEntry lesson})> lessonsInOrderFromBeginning(
+  AllLessonsResponse lessons,
+) sync* {
+  for (final sector in lessons.sectors) {
+    for (final lesson in sector.lessons) {
+      yield (sector: sector.sector, lesson: lesson);
+    }
+  }
+}
 
 bool isLessonFullyScored(
   int sector,
@@ -181,3 +229,4 @@ double computeSectorCompletionPercent(
 
   return (earned: earned, maxScore: maxScore);
 }
+

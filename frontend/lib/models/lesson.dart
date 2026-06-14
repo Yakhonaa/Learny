@@ -1,3 +1,41 @@
+class WordPair {
+  const WordPair({
+    required this.english,
+    required this.ukrainian,
+  });
+
+  final String english;
+  final String ukrainian;
+}
+
+final RegExp _wordPairLinePattern = RegExp(r'^(\d+)\.\s*(.+?)\s*-\s*(.+)$');
+
+List<WordPair> parseWordPairs(List<String> practiceLines) {
+  final pairs = <WordPair>[];
+  final seenEnglish = <String>{};
+
+  for (final line in practiceLines) {
+    final match = _wordPairLinePattern.firstMatch(line.trim());
+    if (match == null) {
+      continue;
+    }
+
+    final english = match.group(2)!.trim();
+    if (!seenEnglish.add(english.toLowerCase())) {
+      continue;
+    }
+
+    pairs.add(
+      WordPair(
+        english: english,
+        ukrainian: match.group(3)!.trim(),
+      ),
+    );
+  }
+
+  return pairs;
+}
+
 class TestQuestion {
   const TestQuestion({
     required this.index,
@@ -31,6 +69,7 @@ class LessonEntry {
     required this.type,
     required this.text,
     required this.rule,
+    required this.practice,
     required this.test,
   });
 
@@ -39,14 +78,19 @@ class LessonEntry {
   final String type;
   final String text;
   final String rule;
+  final List<String> practice;
   final List<String> test;
 
   bool get hasRule => rule.isNotEmpty;
+
+  bool get hasPractice => practice.isNotEmpty;
 
   bool get hasTest => test.isNotEmpty;
 
   List<TestQuestion> get testQuestions =>
       test.map(TestQuestion.parse).whereType<TestQuestion>().toList();
+
+  List<WordPair> get wordPairs => parseWordPairs(practice);
 
   factory LessonEntry.fromJson(Map<String, dynamic> json) {
     final rawText = json['Text'] as String? ?? '';
@@ -57,6 +101,9 @@ class LessonEntry {
 
     final rawType = json['Type'] as String? ?? '';
     final rawRule = json['Rule'] as String? ?? '';
+    final rawPractice = (json['Practice'] as List<dynamic>? ?? [])
+        .map((line) => line as String)
+        .toList();
 
     if (rawHeader != null) {
       return LessonEntry(
@@ -65,6 +112,7 @@ class LessonEntry {
         type: rawType,
         text: rawText,
         rule: rawRule,
+        practice: rawPractice,
         test: rawTest,
       );
     }
@@ -78,6 +126,7 @@ class LessonEntry {
         type: rawType,
         text: '',
         rule: rawRule,
+        practice: rawPractice,
         test: rawTest,
       );
     }
@@ -88,6 +137,7 @@ class LessonEntry {
       type: rawType,
       text: rawText.substring(newlineIndex + 1),
       rule: rawRule,
+      practice: rawPractice,
       test: rawTest,
     );
   }

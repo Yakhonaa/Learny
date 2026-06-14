@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:learny/services/lesson_repository.dart';
+import 'package:learny/services/test_score_store.dart';
 import 'package:learny/theme/system_ui_style.dart';
 import 'package:learny/screens/home_shell.dart';
 import 'package:learny/theme/app_colors.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   applySystemUiOverlay();
+
+  final lessons = await LessonRepository().loadAllLessons();
+  await TestScoreStore.markFirstNLessonsComplete(
+    lessons: lessons,
+    count: 5,
+  );
+
   runApp(const LearnyApp());
 }
 

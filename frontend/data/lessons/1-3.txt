@@ -1,5 +1,5 @@
 How to structure a sentence
-#С
+#C
 Як скласти речення?
 
 #RULE
@@ -25,26 +25,28 @@ will + дієслово = дія у майбутньому.
 was + дієслово + ing = постійна дія у минулому
 приклад: "I was learning" - я вчився
 
-1. We did it - ми зробили це
-2. They did it - вони зробили це
-3. I did it - я зробив це 
-4. You did it - ти зробив це 
-5. I was looking at it - я дивився на це
+#RE
+1. We did it - ми це зробили 
+2. They did it - вони це зробили
+3. I did it - я це зробив  
+4. You did it - ти це зробив 
+5. I was looking at it - я на це дивився
 6. I broke it - я зламав це 
-7. We bent it - ми погнули це 
-8. I looked at it - я подивився на це
+7. We bent it - ми зігнули це 
+8. I looked at it - я на це подивився 
 9. They will break it - вони це зламають
-10. I will look at it - я подивлюсь на це
+10. I will look at it - я на це подивлюсь
+#RE
 #RULE
 
 #TEST
-1. We did it - ми зробили це
-2. They did it - вони зробили це
-3. I did it - я зробив це 
-4. You did it - ти зробив це 
-5. I was looking at it - я дивився на це
+1. We did it - ми це зробили 
+2. They did it - вони це зробили
+3. I did it - я це зробив  
+4. You did it - ти це зробив 
+5. I was looking at it - я на це дивився
 6. I broke it - я зламав це 
-7. We bent it - ми погнули це 
-8. I looked at it - я подивився на це
+7. We bent it - ми зігнули це 
+8. I looked at it - я на це подивився 
 9. They will break it - вони це зламають
-10. I will look at it - я подивлюсь на це
+10. I will look at it - я на це подивлюсь

@@ -1,0 +1,51 @@
+continious actions in past/future
+#C 
+#RULE
+Постійна дія у минулому та майбутньому
+
+На справді, у минулому є дві форми слова "було"(was), саме "was" та "were"
+were - ставиться у множині, або ж, коли розмовляєш до когось
+
+Приклади: 
+
+We were walking - ми ходили
+We were running - ми бігали
+
+You were walking - ти ходив
+You were running - ти бігав
+
+They were walking - вони ходили 
+They were running - вони бігали
+
+А у майбутньому потрібно казати "will be"(буду), не зважаючи на те, про кого йде мова
+
+Приклади:
+
+I will be walking - я буду ходити
+They will be walking - вони будуть ходити 
+You will be walking - ти будеш ходити 
+We will be walking - ми будемо ходити
+
+#RE
+1. I will be reading a book on a field - Я буду читати книгу на полі
+2. They were walking outside - Вони ходили по вулиці
+3. I was running begind you - Я біг позаду тебе
+4. She will be reading to you - Вона буде тобі читати
+5. He will be writing to you - Він буде тобі писати 
+6. They were walking from you - Вони йшли від тебе
+7. We were writing in a notebook - Ми писали у зошит
+8. They were reading a book - Вони читали книгу
+#RE
+#RULE
+
+
+#TEST
+1. I will be reading a book on a field - Я буду читати книгу на полі
+2. They were walking outside - Вони ходили по вулиці
+3. I was running begind you - Я біг позаду тебе
+4. She will be reading to you - Вона буде тобі читати
+5. He will be writing to you - Він буде тобі писати 
+6. They were walking from you - Вони йшли від тебе
+7. We were writing in a notebook - Ми писали у зошит
+8. They were reading a book - Вони читали книгу
+

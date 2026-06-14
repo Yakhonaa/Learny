@@ -1,0 +1,42 @@
+New adjectives
+#W
+Нові іменники
+
+#RULE
+#RE
+1. heavy - важкий
+2. light - легкий
+3. long - довгий
+4. short - короткий
+5. tall - високий
+6. angry - злий
+7. happy - щасливий
+8. good - добрий
+9. bad - поганий
+10. lucky - удачливий
+11. interesting - цікавий
+12. big - великий
+13. small - маленький
+14. important - важливий
+15. tiny - крихітний
+16. beautifull - гарний 
+#RE
+#RULE
+
+#TEST
+1. heavy - важкий
+2. light - легкий
+3. long - довгий
+4. short - короткий
+5. tall - високий
+6. angry - злий
+7. happy - щасливий
+8. good - добрий
+9. bad - поганий
+10. lucky - удачливий
+11. interesting - цікавий
+12. big - великий
+13. small - маленький
+14. important - важливий
+15. tiny - крихітний
+16. beautifull - гарний 

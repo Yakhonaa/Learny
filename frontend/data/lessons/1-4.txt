@@ -2,6 +2,7 @@ simple verbs and nouns
 #W 
 
 #RULE
+#RE
 1. Read - читати
 2. Write - писати
 3. Walk - ходити 
@@ -12,6 +13,7 @@ simple verbs and nouns
 8. Outside - на вулиці
 9. Field - поле
 10. jacket - куртка
+#RE
 #RULE
 
 #TEST 

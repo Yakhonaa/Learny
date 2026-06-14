@@ -3,31 +3,33 @@ Positional Words
 Memorize these words(Запам'ятай ці слова):
 
 #RULE
+#RE
 1. Behind - позаду
 2. Around - навколо
 3. On - на
 4. From - від
 5. Near - близько
-6. Outside - ззовні
+6. Outside - назовні
 7. Inside - всередині
 8. Below - нижче за 
-9. Above - вижче за
+9. Above - вище за
 10. Under - під
 11. Over - через
 12. In - в
+#RE
 #RULE
 
 
 #TEST
-1.Behind-позаду
-2.Around-навколо
-3.On-на
-4.From-від
-5.Near-близько
-6.Outside-ззовні
-7.Inside-всередині
-8.Below-нижче за
-9.Above-вижче за
-10.Under-під
-11.Over-через
+1. Behind - позаду
+2. Around - навколо
+3. On - на
+4. From - від
+5. Near - близько
+6. Outside - назовні
+7. Inside - всередині
+8. Below - нижче за 
+9. Above - вище за
+10. Under - під
+11. Over - через
 12. In - в

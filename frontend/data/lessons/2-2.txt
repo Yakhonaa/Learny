@@ -2,35 +2,46 @@ Positional Sentences
 #R
 
 #RULE
+#RE
 1. They are behind you - вони позаду тебе
 
-2. Your jacket is outside - твоя куртка на вулиці
+2. Your jacket is outside - твоя куртка зовні
 
-3. I am above you - я вижче за тебе 
+3. I am above you - я вище за тебе 
 
 4. You are below me - ти нижче за мене 
 
-5. It was inside you - це було у тобі
+5. It was inside you - це було всередині тебе
 
 6. It was near you - це було біля тебе
 
 7. Take this notebook from me - візьми цей зошит від мене
 
-8. I am reading a book outside - я читаю книгу на вулиці
+8. I am reading a book outside - я читаю книгу зовні
 
-9. I am taking this from you - я візьму це у тебе
+9. I am taking this from you - я забираю це у тебе
 
 10. The field is around us - поле навколо нас
+#RE
 #RULE
 
 #TEST
 1. They are behind you - вони позаду тебе
-2. Your jacket is outside - твоя куртка на вулиці
-3. I am above you - я вижче за тебе 
+
+2. Your jacket is outside - твоя куртка зовні
+
+3. I am above you - я вище за тебе 
+
 4. You are below me - ти нижче за мене 
-5. It was inside you - це було у тобі
+
+5. It was inside you - це було всередині тебе
+
 6. It was near you - це було біля тебе
+
 7. Take this notebook from me - візьми цей зошит від мене
-8. I am reading a book outside - я читаю книгу на вулиці
-9. I am taking this from you - я візьму це у тебе
+
+8. I am reading a book outside - я читаю книгу зовні
+
+9. I am taking this from you - я забираю це у тебе
+
 10. The field is around us - поле навколо нас

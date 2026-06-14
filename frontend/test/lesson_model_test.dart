@@ -14,6 +14,24 @@ void main() {
     expect(question.solution, 'позаду');
   });
 
+  test('parseWordPairs reads english-ukrainian lines from #RE practice block', () {
+    const lesson = LessonEntry(
+      lesson: 1,
+      header: 'Identities',
+      type: 'Words',
+      text: 'Intro',
+      rule: '1. You - ти\n2. Your - твоє',
+      practice: ['1. You - ти', '2. Your - твоє', '3. They - вони'],
+      test: ['1. You - ти', '2. Your - твоє', '3. They - вони'],
+    );
+
+    expect(lesson.hasPractice, isTrue);
+    expect(lesson.wordPairs, hasLength(3));
+    expect(lesson.wordPairs.first.english, 'You');
+    expect(lesson.wordPairs.first.ukrainian, 'ти');
+    expect(lesson.wordPairs.last.english, 'They');
+  });
+
   test('isLessonFullyScored requires a perfect test score', () {
     const lesson = LessonEntry(
       lesson: 2,
@@ -21,6 +39,7 @@ void main() {
       type: 'Words',
       text: 'Intro',
       rule: '1. Behind - позаду',
+      practice: const [],
       test: ['1.Behind-позаду'],
     );
 
@@ -46,6 +65,7 @@ void main() {
           type: 'Reading',
           text: '',
           rule: '',
+          practice: const [],
           test: ['1.A-a'],
         ),
         LessonEntry(
@@ -54,6 +74,7 @@ void main() {
           type: 'Words',
           text: '',
           rule: 'Rule',
+          practice: const [],
           test: ['1.B-b'],
         ),
       ],
@@ -166,6 +187,7 @@ void main() {
             type: 'Words',
             text: '',
             rule: '',
+            practice: const [],
             test: ['1.A-a', '2.B-b'],
           ),
           LessonEntry(
@@ -174,6 +196,7 @@ void main() {
             type: 'Reading',
             text: '',
             rule: '',
+            practice: const [],
             test: [],
           ),
         ],
@@ -188,6 +211,7 @@ void main() {
             type: 'Concept',
             text: '',
             rule: '',
+            practice: const [],
             test: ['1.C-c'],
           ),
         ],
@@ -198,6 +222,64 @@ void main() {
 
     expect(total.maxScore, 3);
     expect(total.earned, 2.5);
+  });
+
+  test('markFirstNLessonsComplete saves perfect scores from the beginning', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    const lessons = AllLessonsResponse(
+      sectors: [
+        SectorLessons(
+          sector: 1,
+          lessonCount: 2,
+          lessons: [
+            LessonEntry(
+              lesson: 1,
+              header: 'First',
+              type: 'Words',
+              text: '',
+              rule: '',
+              practice: const [],
+              test: ['1.A-a', '2.B-b'],
+            ),
+            LessonEntry(
+              lesson: 2,
+              header: 'Second',
+              type: 'Reading',
+              text: '',
+              rule: '',
+              practice: const [],
+              test: ['1.C-c'],
+            ),
+          ],
+        ),
+        SectorLessons(
+          sector: 2,
+          lessonCount: 1,
+          lessons: [
+            LessonEntry(
+              lesson: 1,
+              header: 'Third',
+              type: 'Concept',
+              text: '',
+              rule: '',
+              practice: const [],
+              test: ['1.D-d'],
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final marked = await TestScoreStore.markFirstNLessonsComplete(
+      lessons: lessons,
+      count: 2,
+    );
+
+    expect(marked, 2);
+    expect(await TestScoreStore.getProgress(1, 1), 1.0);
+    expect(await TestScoreStore.getProgress(1, 2), 1.0);
+    expect(await TestScoreStore.getProgress(2, 1), isNull);
   });
 
   test('gradeTestAnswers counts correct answers', () {

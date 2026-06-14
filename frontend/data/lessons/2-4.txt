@@ -1,0 +1,29 @@
+New nouns
+#W
+
+#RULE
+#RE
+1. house - дім
+2. magazine - журнал
+3. town - місто
+4. city - місто
+5. country - країна
+6. street - вулиця
+7. forest - ліс
+8. lake - озеро
+9. sea - море
+10. ocean - океан 
+#RE
+#RULE
+
+#TEST
+1. house - дім
+2. magazine - журнал
+3. town - місто
+4. city - місто
+5. country - країна
+6. street - вулиця
+7. forest - ліс
+8. lake - озеро
+9. sea - море
+10. ocean - океан 

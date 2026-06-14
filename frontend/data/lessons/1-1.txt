@@ -5,6 +5,7 @@ Identities
 Запам'ятай ці слова:
 
 #RULE
+#RE
 1. You - ти
 2. Your - твоє
 3. They - вони
@@ -20,6 +21,8 @@ Identities
 13. This - це
 14. That - то
 15. These - ці
+#RE
+#RULE
 
 #TEST
 

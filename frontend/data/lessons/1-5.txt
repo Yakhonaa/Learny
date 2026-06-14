@@ -10,9 +10,17 @@ Simple Sentences
 
 тому, щоб сказати, що хтось виконує постійну дію, або описати щось
 потрібно поставити is або are. Is - ставиться в однині, are - в множині
+А також, "are" використовуються коли говориш "ти + (постійна дія)/(прикметник)"
 Наприклад: 
-He is black - Він чорний
-They are white - Вони білі
+He is black - він чорний
+He is running - він бігає 
+
+They are white - вони білі
+They are running - вони бігають 
+
+You are white - ти білий
+You are running - ти бігаєш
+
 
 Але є виняток, коли говориш про себе потрібно казати "am" яке читається як "ем"
 I am running on a field - Я бігаю по полю
@@ -25,22 +33,28 @@ Memorize these sentences(Запам'ятай ці речення):
 допомога:
 on - на/по, in - в
 
+#RE
 1. I will take a book - Я візьму книгу
-2. They are running outside - Вони бігають на вулиці
+2. They are running outside - Вони бігають по вулиці
 3. We are writing in a notebook - Ми пишемо у зошит
 4. I will take your jacket - Я візьму твою куртку
 5. We are walking on a field - Ми ходимо по полю 
 6. I am running on a field - Я бігаю по полю
-7. I have a book - у мене є книга
-8. They will have a notebook - у них буде зошит
+7. You are writing - ти пишеш
+8. You are on a field - ти на полі
+9. I am outside - я на вулиці
+10. They are walking outside - вони ходять по вулиці
+#RE
 #RULE
 
 #TEST
 1. I will take a book - Я візьму книгу
-2. They are running outside - Вони бігають на вулиці
+2. They are running outside - Вони бігають по вулиці
 3. We are writing in a notebook - Ми пишемо у зошит
 4. I will take your jacket - Я візьму твою куртку
 5. We are walking on a field - Ми ходимо по полю 
 6. I am running on a field - Я бігаю по полю
-7. I have a book - у мене є книга
-8. They will have a notebook - у них буде зошит
+7. You are writing - ти пишеш
+8. You are on a field - ти на полі
+9. I am outside - я на вулиці
+10. They are walking outside - вони ходять по вулиці
