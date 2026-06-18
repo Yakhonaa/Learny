@@ -1,0 +1,70 @@
+Comparison sentences
+#C
+
+#RULE
+В англійській мові є слово "not", що означає заперечення
+Наприклад: 
+not funny - не веселий
+not red - не червоний
+
+I am not happy - Я не щасливий
+He is not bad - Він не поганий
+
+I am not reading - я не читаю
+We were not walking - ми не ходили
+
+You are not angry - ти не злий
+They were not happy - вони не були щасливі
+================================================================================
+
+
+Сподіваюсь, це було просто, а тепер друга тема "Порівняння"
+є слово "than" яке використовується як "за/ніж"
+
+Також, щоб з прикметника "високий"(tall) зробити "вище/вищий/вища"
+потрібно просто добавити "er" на кінець, та інколи подвоїти букви.
+
+tall - taller
+short - shorter
+small - smaller
+big - bigger 
+
+I am taller than you - Я вищий за тебе
+You are shorter than me - Ти нижчий за мене
+This country is bigger than mine - Ця країна більша за мою
+Your house is smaller than mine - Твій дім менший за мій
+
+Також, довші прикметники не мають такої форми.
+Щоб привести їх до такого ж порівняльного стану, потрібна
+форма "more + прикметник", де слово "more" означає "більш"
+або ж можно використати слово "less"(менш) замість "more"
+
+This book is more important than that one - Ця книга важливіша за ту
+You are more happy than me - Ти щасливіший за мене
+This lake is more beautifull than that forest - Це озеро гарніше за той ліс
+Your house is tinier than mine - Твій дім менший за мій (tiny->tinier) "y"->"ier"
+They are running longer than me - Вони бігають дальше за мене 
+
+***коли кажеш "та/ця" без іменника потрібно до "that/this" добавляти "one" This one/ That one***
+
+#RE 
+1. Я не веселий - I am not happy
+2. Ти не високий - You are not tall 
+3. Ти не вище за мене - You are not taller than me 
+4. Твоя вулиця гарніша за мою - Your street is more beautifull than mine 
+5. Твій дім більший за мій - Your house is bigger than mine 
+6. Це місто не більше за твоє - This city is not bigger than yours 
+7. Та книга не цікавіша за цей журнал - That book is not more interesting than this magazine
+8. Та книга менш цікава за цю - That book is less interesting than this one
+#RE
+#RULE
+
+#TEST
+1. Я не веселий - I am not happy
+2. Ти не високий - You are not tall 
+3. Ти не вище за мене - You are not taller than me 
+4. Твоя вулиця гарніша за мою - Your street is more beautifull than mine 
+5. Твій дім більший за мій - Your house is bigger than mine 
+6. Це місто не більше за твоє - This city is not bigger than yours 
+7. Та книга не цікавіша за цей журнал - That book is not more interesting than this magazine
+8. Та книга менш цікава за цю - That book is less interesting than this one

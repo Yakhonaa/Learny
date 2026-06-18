@@ -1,0 +1,33 @@
+Adjectives
+#W 
+
+#RULE 
+#RE 
+1. clean - чистий
+2. far - далекий
+3. many - багато
+4. old - старий
+5. new - новий 
+6. different - інший
+7. pretty - гарний
+8. fast - швидкий
+9. slow - повільний
+10. soon - скоро
+11. late - піздно
+12. early - рано
+#RE 
+#RULE 
+
+#TEST
+1. clean - чистий
+2. far - далекий
+3. many - багато
+4. old - старий
+5. new - новий 
+6. different - інший
+7. pretty - гарний
+8. fast - швидкий
+9. slow - повільний
+10. soon - скоро
+11. late - піздно
+12. early - рано

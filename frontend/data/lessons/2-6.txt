@@ -1,6 +1,6 @@
 Adjectives in time
-#C 
-
+#C
+#RULE
 Якщо хочеш описати щось, потрібен іменник і прикметник, та слово "is/are" в залежності від іменника
 
 It is happy
@@ -44,7 +44,7 @@ A big forest - великий ліс
 11. You were near me - Ти був біля мене 
 12. We were near you - Ми були біля тебе
 13. They will be near you - Вони будуть біля тебе
-
+#RULE
 
 Тестові речення:
 #RE

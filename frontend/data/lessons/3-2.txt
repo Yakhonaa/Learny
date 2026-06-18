@@ -1,0 +1,40 @@
+Nouns 
+#W 
+
+
+#RULE
+#RE 
+1. car - машина
+2. bus - автобус 
+3. train - поїзд
+4. water - вода 
+5. air - повітря
+6. sky - небо
+7. ground - підлога
+8. road - дорога 
+9. bicycle - велосипед
+10. motorcycle - мотоцикл
+11. distance - дистанція
+12. highway - траса 
+13. friend - друг
+14. family - сім'я 
+15. plane - літак
+#RE  
+#RULE
+
+#TEST 
+1. car - машина
+2. bus - автобус 
+3. train - поїзд
+4. water - вода 
+5. air - повітря
+6. sky - небо
+7. ground - підлога
+8. road - дорога 
+9. bicycle - велосипед
+10. motorcycle - мотоцикл
+11. distance - дистанція
+12. highway - траса 
+13. friend - друг
+14. family - сім'я 
+15. plane - літак

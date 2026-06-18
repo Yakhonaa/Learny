@@ -1,0 +1,15 @@
+Hard sentences 
+#R 
+#RULE
+Went - go в минулому 
+Nearby - поблизу
+took - take в минулому 
+Here - тут
+There - там
+
+#RE
+1.We went to the nearby city to see my family, we took a bus to get there by highway - Ми поїхали до сусіднього міста щоб побачити мою сім'ю, ми сіли на автобус щоб добратись туди по шосе
+#RE
+#RULE
+
+#TEST

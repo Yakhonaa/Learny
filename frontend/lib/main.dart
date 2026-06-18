@@ -13,7 +13,7 @@ Future<void> main() async {
   final lessons = await LessonRepository().loadAllLessons();
   await TestScoreStore.markFirstNLessonsComplete(
     lessons: lessons,
-    count: 5,
+    count: 15,
   );
 
   runApp(const LearnyApp());
